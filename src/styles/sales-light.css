@@ -1,0 +1,110 @@
+:root[data-chandana-theme="light"] .sales-orders {
+  --sales-ink: #101c42;
+  --sales-muted: #385078;
+  --sales-line: #bfcfe7;
+  --sales-blue: #0053de;
+  color: var(--sales-ink);
+  padding-top: 16px;
+}
+[data-chandana-theme="light"] .sales-orders :is(.eyebrow, .page-subtitle, .muted) { color: var(--sales-muted); }
+[data-chandana-theme="light"] .sales-orders .heading-period { color: var(--sales-blue); }
+[data-chandana-theme="light"] .sales-orders .operation-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+[data-chandana-theme="light"] .sales-orders .operation-stat {
+  --tile: #e6effe;
+  --edge: #a8c5f5;
+  --icon: #0854db;
+  display: grid;
+  grid-template-columns: 39px minmax(0, 1fr);
+  align-content: center;
+  column-gap: 12px;
+  row-gap: 7px;
+  min-height: 100px;
+  padding: 14px;
+  background: var(--tile);
+  border-color: var(--edge);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+[data-chandana-theme="light"] .sales-orders .operation-stat:nth-child(2) { --tile: #e3f7ee; --edge: #b3e1d0; --icon: #08754a; }
+[data-chandana-theme="light"] .sales-orders .operation-stat:nth-child(3) { --tile: #f0eafb; --edge: #d8c8f2; --icon: #6639c3; }
+[data-chandana-theme="light"] .sales-orders .operation-stat:nth-child(4) { --tile: #fbf0dd; --edge: #ead5ad; --icon: #b05500; }
+[data-chandana-theme="light"] .sales-orders .operation-stat > :is(span:first-child, strong) {
+  grid-column: 2;
+  color: var(--sales-ink);
+}
+[data-chandana-theme="light"] .sales-orders .operation-stat > span:first-child { font-size: 13px; font-weight: 580; }
+[data-chandana-theme="light"] .sales-orders .operation-stat > strong {
+  font-size: clamp(20px, 2vw, 29px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 720;
+  overflow-wrap: anywhere;
+  padding: 0;
+}
+[data-chandana-theme="light"] .sales-orders .operation-stat-icon {
+  position: static;
+  grid-area: 1 / 1 / 3 / 2;
+  align-self: center;
+  width: 39px;
+  height: 39px;
+  color: var(--icon);
+  background: #ffffffa0;
+}
+[data-chandana-theme="light"] .sales-orders .filter-tabs > button {
+  color: var(--sales-muted);
+  border-radius: 18px;
+  font-size: 12px;
+}
+[data-chandana-theme="light"] .sales-orders .filter-tabs > button.active {
+  background: #dce9ff;
+  color: #0349c7;
+}
+[data-chandana-theme="light"] .sales-orders .filter-tabs small { color: inherit; }
+[data-chandana-theme="light"] .sales-orders .orders-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+[data-chandana-theme="light"] .sales-orders :is(.order-card, .data-table) {
+  color: var(--sales-ink);
+  background: #fcfdff;
+  border-color: var(--sales-line);
+  backdrop-filter: none;
+}
+[data-chandana-theme="light"] .sales-orders .order-card {
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+  box-shadow: 0 4px 14px #183c7114;
+}
+[data-chandana-theme="light"] .sales-orders .order-card-head { border-color: #8db2f4; padding-bottom: 12px; }
+[data-chandana-theme="light"] .sales-orders .order-card-head h3 { font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+[data-chandana-theme="light"] .sales-orders .order-type-icon { flex: none; color: #05623a; background: #e0f7e9; }
+[data-chandana-theme="light"] .sales-orders .order-card-items { flex: 1; min-height: 88px; padding-block: 12px; }
+[data-chandana-theme="light"] .sales-orders :is(.order-card-head > div:nth-child(2) > span, .order-card-items > div, .order-card-items > small, .order-line-qty, .order-card-items > div > span:last-child, .order-card-total > span) {
+  color: var(--sales-muted);
+  font-size: 11px;
+}
+[data-chandana-theme="light"] .sales-orders .order-card-total { border-color: var(--sales-line); }
+[data-chandana-theme="light"] .sales-orders .order-card-total > strong { color: var(--sales-ink); font-size: 18px; font-weight: 720; }
+[data-chandana-theme="light"] .sales-orders .badge { font-size: 10px; white-space: nowrap; }
+[data-chandana-theme="light"] .sales-orders .badge:is(.status-paid, .status-completed, .status-ready) { color: #116232; background: #def8e9; border-color: #bce8cb; }
+[data-chandana-theme="light"] .sales-orders .badge:is(.status-new, .status-unpaid, .status-partial, .status-preparing) { color: #874500; background: #fff0db; border-color: #fadcb0; }
+[data-chandana-theme="light"] .sales-orders .badge:is(.status-cancelled, .status-refunded) { color: #9a2633; background: #ffeaed; border-color: #f4c7cf; }
+[data-chandana-theme="light"] .sales-orders :is(.button:not(.button-primary), .icon-button, .search-input.compact) { color: var(--sales-blue); background: #f8faff; border-color: #94afe0; }
+[data-chandana-theme="light"] .sales-orders .button-primary { color: #fff; background: #0055e5; border-color: #034dcc; }
+[data-chandana-theme="light"] .sales-orders .search-input input,
+[data-chandana-theme="light"] .sales-orders .search-input input::placeholder { color: var(--sales-muted); }
+[data-chandana-theme="light"] .sales-orders .data-table :is(td, th, th button) { color: var(--sales-ink); border-color: #d6e2f4; }
+[data-chandana-theme="light"] .sales-orders .order-card-actions .button-small { min-height: 33px; font-size: 11px; }
+
+@media (max-width: 1100px) {
+  [data-chandana-theme="light"] .sales-orders :is(.operation-summary, .orders-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 670px) {
+  [data-chandana-theme="light"] .sales-orders .orders-grid { grid-template-columns: minmax(0, 1fr); }
+  [data-chandana-theme="light"] .sales-orders .operation-stat { grid-template-columns: 27px minmax(0, 1fr); min-height: 78px; column-gap: 7px; padding: 9px; }
+  [data-chandana-theme="light"] .sales-orders .operation-stat-icon { width: 27px; height: 27px; }
+  [data-chandana-theme="light"] .sales-orders .operation-stat > span:first-child { font-size: 11px; }
+  [data-chandana-theme="light"] .sales-orders :is(.order-card-head .badge, .order-card-items > div > span:last-child) { display: inline-flex; }
+  [data-chandana-theme="light"] .sales-orders .filter-tabs { max-width: 100%; }
+  [data-chandana-theme="light"] .sales-orders .order-card-actions :is(.button-small, .icon-button) { min-height: 40px; }
+}

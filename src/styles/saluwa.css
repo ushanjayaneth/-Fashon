@@ -1,0 +1,134 @@
+/* Saluwa's cream, rose and plum palette keeps operational controls readable. */
+:root[data-chandana-theme="light"] {
+  --bg: #f8f3ee;
+  --text: #2f2027;
+  --muted: #715861;
+  --panel: #fffdfa;
+  --panel-raised: #fff7f3;
+  --line: #e7d5d3;
+  --mint: #ae4d5d;
+  --register-inset: #f7eeea;
+}
+:root[data-chandana-theme="light"] .app {
+  background: #f8f3ee;
+  color: #2f2027;
+}
+:root[data-chandana-theme="light"] .sidebar,
+:root[data-chandana-theme="light"] .topbar,
+:root[data-chandana-theme="light"] .sidebar .user-card,
+:root[data-chandana-theme="light"] .sidebar .hub-status {
+  background: #fffaf5;
+  border-color: #e7d5d3;
+  color: #503740;
+}
+:root[data-chandana-theme="dark"] {
+  --bg: #171219;
+  --panel: #251c24;
+  --panel-raised: #2c2029;
+  --text: #fff3ef;
+  --muted: #ccb7c3;
+  --line: #523d4a;
+  --mint: #f4a99f;
+}
+:root[data-chandana-theme="dark"] .app {
+  color: #fff3ef;
+  background: #171219;
+}
+:root[data-chandana-theme="dark"] .sidebar,
+:root[data-chandana-theme="dark"] .topbar {
+  background: #211822;
+  border-color: #523d4a;
+}
+.sidebar .brand .brand-mark {
+  background: #241c24 url('/icons/app-icon-192.png') center / cover no-repeat;
+  box-shadow: none;
+  overflow: visible;
+}
+.sidebar .brand .brand-mark > svg:first-child { opacity: 0; }
+.sidebar .brand-name { font-size: 17px; }
+.brand-caption { letter-spacing: .13em; }
+.register-heading {
+  isolation: isolate;
+  min-height: 125px;
+  overflow: hidden;
+  border: 1px solid #86606e;
+  background: #331f2e;
+  color: #fff7f2;
+}
+.register-heading::before {
+  inset: 0;
+  background:
+    linear-gradient(90deg, #302033 8%, #302033ed 26%, #38233545 65%, #31202dbc 100%),
+    url('/images/fashion/editorial.jpg') 69% 50% / cover no-repeat;
+  opacity: 1;
+}
+.register-heading-title h1 {
+  font-family: Georgia, 'Noto Sans Sinhala', serif;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  color: #fff7f2;
+}
+.register-heading-title p, .register-heading-title .register-heading-icon { color: #ffd8c9; text-shadow: none; }
+.register-heading-title .register-heading-icon { filter: none; }
+.register-heading .register-new-order,
+.sidebar .nav-item.active,
+.catalog .category-tab.active,
+.register-controls .price-mode-switch button.active,
+.catalog-view-switch .icon-button[aria-pressed="true"],
+.order-panel .order-types button.active,
+.catalog .product-card .product-add,
+button.button-primary.checkout-button {
+  background: linear-gradient(140deg,#b95566,#8a354d);
+  border-color: #be6476;
+  box-shadow: none;
+  color: #fff9f5;
+}
+.register-heading .register-held-bills {
+  background: #452c3d;
+  border-color: #9d6c80;
+  color: #fff9f5;
+}
+:root[data-chandana-theme="light"] .catalog .product-card {
+  background: #fffdfa;
+  border-color: #e0cbc8;
+  box-shadow: 0 5px 15px #4e28100e;
+}
+:root[data-chandana-theme="light"] .catalog .product-card.in-cart { border-color: #ad5466; }
+:root[data-chandana-theme="light"] .catalog .product-card.low-stock { border-color: #cc8745; }
+:root[data-chandana-theme="light"] .product-card .product-info h3,
+:root[data-chandana-theme="light"] .product-card .product-bottom strong,
+:root[data-chandana-theme="light"] .catalog-title h2 { color: #39232d; }
+:root[data-chandana-theme="light"] .product-card .product-info p,
+:root[data-chandana-theme="light"] .product-card .product-bottom > div > span { color: #715861; }
+.catalog .product-card .product-image-wrap { background: #f0e5dc; }
+.catalog .product-card .product-image-wrap img { object-fit: contain; }
+.order-panel {
+  background: linear-gradient(160deg,#2c202b,#201823);
+  border-color: #775369;
+}
+.order-panel-header {
+  background: #452b3d;
+  border-color: #6a435a;
+}
+.order-panel-header h2, .order-panel-header .eyebrow { color: #fff1eb; }
+.order-panel .order-total strong { color: #ffc0ac; }
+.login-art {
+  background:
+    linear-gradient(115deg,#281c28eb,#3926315c),
+    url('/images/fashion/editorial.jpg') center / cover no-repeat,
+    #281c28;
+}
+.login-orb { opacity: .13; }
+@media (max-width:760px) {
+  .register-heading { min-height: 113px; }
+  .register-heading::before { background-position: center, 63% center; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .product-count, .cart-line {
+    animation: saluwa-item-confirm 220ms cubic-bezier(.23,.7,.38,1) both;
+  }
+  @keyframes saluwa-item-confirm {
+    from { opacity: .55; translate: 0 5px; scale: .97; }
+    to { opacity: 1; translate: none; scale: 1; }
+  }
+}

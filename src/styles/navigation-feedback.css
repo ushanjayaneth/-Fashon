@@ -1,0 +1,131 @@
+.workspace.workspace-motion {
+  animation: none;
+}
+
+.sidebar-scroll {
+  position: relative;
+}
+
+.sidebar-scroll > .nav-motion-highlight {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.workspace-loading {
+  display: grid;
+  align-content: center;
+  min-height: 72px;
+  gap: 9px;
+  color: var(--muted);
+  font-size: .86rem;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .nav-item[aria-current="page"] > svg,
+  .hotel-mobile-navigation [aria-current="page"] > svg {
+    animation: navigation-icon-in 270ms cubic-bezier(.24,.68,.34,1);
+  }
+
+  .product-details-reveal .product-dialog-header {
+    animation: product-details-in 235ms cubic-bezier(.24,.68,.34,1) backwards;
+  }
+
+  .product-details-reveal .product-photo-picker,
+  .product-details-reveal .form-grid > .field:first-child {
+    animation: product-details-in 270ms cubic-bezier(.24,.68,.34,1) 30ms backwards;
+  }
+}
+
+@keyframes navigation-icon-in {
+  from { scale: .76; opacity: .65; }
+  62% { scale: 1.10; opacity: 1; }
+  to { scale: 1; opacity: 1; }
+}
+
+@keyframes product-details-in {
+  from { opacity: .38; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media print, (prefers-reduced-motion: reduce) {
+  .nav-motion-highlight { display: none; }
+}
+
+.workspace-loading-scene {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 28px;
+}
+
+.workspace-loading-scene > i {
+  position: absolute;
+  inset: 3px 8px;
+  display: block;
+  border: 1px solid var(--mint);
+  border-radius: 6px;
+  background: var(--panel-raised, var(--bg));
+  transform: translateX(var(--tile-offset)) rotate(-12deg);
+}
+
+.workspace-loading-scene > i:nth-child(1) { --tile-offset: -8px; opacity: .38; }
+.workspace-loading-scene > i:nth-child(2) { --tile-offset: 0px; opacity: .62; }
+.workspace-loading-scene > i:nth-child(3) { --tile-offset: 8px; }
+
+.price-mode-switch:has(> .price-mode-indicator) {
+  position: relative;
+  isolation: isolate;
+}
+
+.price-mode-switch > .price-mode-indicator {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.price-mode-switch:has(> .price-mode-indicator) > button {
+  position: relative;
+  z-index: 1;
+  transition-property: color, transform;
+}
+
+.price-mode-switch:has(> .price-mode-indicator:not([hidden])) > button.active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.overview-graph-series {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.profit-summary .profit-animated-amount {
+  display: inline-grid;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.profit-amount-width,
+.profit-amount-display {
+  grid-area: 1 / 1;
+}
+
+.profit-amount-width {
+  visibility: hidden;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .workspace-loading-scene > i {
+    animation: workspace-loading-tiles 1s ease-in-out infinite;
+  }
+
+  .workspace-loading-scene > i:nth-child(2) { animation-delay: 85ms; }
+  .workspace-loading-scene > i:nth-child(3) { animation-delay: 170ms; }
+}
+
+@keyframes workspace-loading-tiles {
+  0%, 75%, 100% { transform: translateX(var(--tile-offset)) rotate(-12deg); }
+  36% { transform: translate(var(--tile-offset), -5px) rotate(4deg); }
+}
