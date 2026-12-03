@@ -2,8 +2,9 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import staticPlugin from '@fastify/static';
 import { createApp } from './app';
+import { initializeFashion } from './seed';
 
-const app=await createApp({logger:true});
+const app=await createApp({logger:true,initialize:initializeFashion});
 const dist=resolve('dist');
 if(existsSync(dist)) {
   await app.register(staticPlugin,{root:dist,prefix:'/',wildcard:false});

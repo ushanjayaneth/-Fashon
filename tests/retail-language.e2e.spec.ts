@@ -13,8 +13,8 @@ test('the cashier can change to Sinhala and return to English while offline', as
   await setup.getByRole('button', {name: 'Create device workspace', exact: true}).click();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
 
-  const product = page.locator('.product-card').filter({hasText: 'Potato chips'});
-  await product.getByRole('button', {name: 'Add Potato chips', exact: true}).click();
+  const product = page.locator('.product-card').filter({hasText: 'Classic Buckle Belt'});
+  await product.getByRole('button', {name: 'Add Classic Buckle Belt · M · Tan', exact: true}).click();
 
   await context.setOffline(true);
   await page.getByRole('button', {name: 'සිංහල', exact: true}).click();

@@ -1,4 +1,4 @@
-import {playCartFeedback} from '../lib/navigation-feedback';
+import {playCartFeedback, playSaleFeedback, prepareSaleFeedback} from '../lib/navigation-feedback';
 import {usePriceModeMotion} from '../lib/price-mode-motion';
 import {useLanguage, useTranslation} from "../lib/language";
 import {isWeightedUnit,lineAmount,roundSaleQuantity,salePrice,type PriceMode} from '../../shared/retail';
@@ -15,12 +15,8 @@ import {
   ChevronDown,
   Clock3,
   Coffee,
-  CookingPot,
-  CupSoda,
-  Flame,
+  Footprints,
   Grid2X2,
-  IceCreamBowl,
-  Leaf,
   List,
   Minus,
   NotebookPen,
@@ -34,11 +30,10 @@ import {
   SlidersHorizontal,
   Trash2,
   Truck,
-  UtensilsCrossed,
+  Shirt,
   Wallet,
   X,
   CheckCircle2,
-  Send,
   ShieldCheck,
   PauseCircle,
   Tag,
@@ -59,17 +54,13 @@ const CategoryDialog=lazy(()=>import('./Products').then(module=>({default:module
 const ProductDialog=lazy(()=>import('./Products').then(module=>({default:module.ProductDialog})));
 
 const categoryIcons: Record<string, typeof Grid2X2> = {
-  rice: CookingPot,
-  kottu: Flame,
-  noodles: UtensilsCrossed,
-  "short-eats": Leaf,
-  beverages: CupSoda,
-  essentials: ShoppingBag,
-  "fresh-produce": Leaf,
-  household: Package,
-  "personal-care": Users,
-  snacks: Star,
-  desserts: IceCreamBowl,
+  tops: Shirt,
+  dresses: ShoppingBag,
+  bottoms: Shirt,
+  occasion: Star,
+  kids: Shirt,
+  accessories: ShoppingBag,
+  footwear: Footprints,
 };
 export default function POS({
   selectedOrderId,
@@ -381,6 +372,7 @@ export default function POS({
       return;
     }
     if (!lines.length || savingOrder.current) return;
+    if (pay) prepareSaleFeedback();
     savingOrder.current = true;
     setBusy(true);
     try {
@@ -406,7 +398,12 @@ export default function POS({
       setHeldBillId("");
       setHeldBillUpdatedAt("");
       notify(`Order ${result.order.number} saved at the counter.`);
-      if(pay&&result.order.total===0){resetOrder();setMobileCart(false);onReceipt(result.order.id);}
+      if (pay && result.order.total === 0) {
+        playSaleFeedback();
+        resetOrder();
+        setMobileCart(false);
+        onReceipt(result.order.id);
+      }
       else if (pay) {setPaymentMethod(preferredMethod);setPaymentOrder(result.order.id);}
     } catch (err) {
       notify((err as Error).message, "error");
@@ -663,7 +660,7 @@ export default function POS({
           <div
             className="category-tabs"
             role="tablist"
-            aria-label={tr("Menu categories")}
+            aria-label={tr("Product categories")}
           >
             <button
               role="tab"
@@ -676,7 +673,7 @@ export default function POS({
               <small>{data.menu.length}</small>
             </button>
             {data.categories.map((c) => {
-              const Icon = categoryIcons[c.id] || CookingPot;
+              const Icon = categoryIcons[c.id] || Package;
               return (
                 <button
                   role="tab"
@@ -872,7 +869,7 @@ export default function POS({
           <div className="order-customer-row">
             {(activeOrder?.type || type) === "dine-in" ? (
               <label className="order-table-select">
-                <UtensilsCrossed size={13} />
+                <Package size={13} />
                 <select
                   value={activeOrder?.tableId || tableId}
                   disabled={!!activeOrder}
@@ -1113,14 +1110,6 @@ export default function POS({
                   <ArrowRight size={16} />
                 </button>
                 {!activeOrder&&canTakePayment&&<button type="button" className="button credit-sale-button" disabled={busy||!lines.length||!data.sync.hubOnline} onClick={()=>setCreditCustomerDialog(true)}><Users size={14}/>{tr("Customer Loan")}<span>{customerId?data.customers.find(customer=>customer.id===customerId)?.name:tr("New or existing customer")}</span></button>}
-                {false && !activeOrder && (
-                  <button
-                    className="button send-kitchen-button"
-                    disabled={busy || !lines.length || !data.sync.hubOnline}
-                    onClick={() => void submit(false)}
-                  >
-                    <Send size={13} /> {tr("Send to kitchen")}</button>
-                )}
               </>
             )}
             <div className="cart-safety">
@@ -1270,7 +1259,7 @@ export default function POS({
       {noteDialog && (
         <Modal
           title={tr("Order note")}
-          subtitle={tr("Add preparation, allergy, or service instructions.")}
+          subtitle={tr("Add a pickup, delivery, or customer note.")}
           onClose={() => setNoteDialog(false)}
         >
           <textarea
@@ -1523,6 +1512,7 @@ export function PaymentDialog({
     }
     if(invalidPaidNow){setError(tr("Enter a cash amount below the payment amount. Choose Cash for a full cash payment."));return;}
     setError("");
+    prepareSaleFeedback();
     submitting.current = true;
     setBusy(true);
     try {
@@ -1551,6 +1541,7 @@ export function PaymentDialog({
             ? tr("Partial payment recorded.")
             : tr("Payment recorded. Thank you!"),
       );
+      playSaleFeedback();
       onPaid(order.id, print);
     } catch (err) {
       setError((err as Error).message);

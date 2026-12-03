@@ -1,7 +1,7 @@
 import {useTranslation} from "../lib/language";
 import {photoCatalogs, type CatalogPhotoCredit} from '../../shared/product-photo-catalog';
 import {useEffect, useState, type ImgHTMLAttributes} from 'react';
-import {base64ToBytes, mediaIdFromReference, type MediaRecord} from '../../shared/media';
+import {base64ToBytes, DEFAULT_PRODUCT_IMAGE, mediaIdFromReference, type MediaRecord} from '../../shared/media';
 import {localDb} from '../lib/local/db';
 import {isDeviceWorkspace} from '../lib/workspace-mode';
 import {getCloudOfflineReplica} from '../lib/cloud-offline';
@@ -12,7 +12,8 @@ interface CachedPhoto {url: string; users: number; accessed: number; credit?: Ca
 const cache = new Map<string, CachedPhoto>();
 const pending = new Map<string, Promise<CachedPhoto | null>>();
 const retryAfter = new Map<string, number>();
-const bundledIllustration = /^\/images\/grocery\/(rice|sugar|lentils|flour|milk|tea|water|soda|biscuits|chips|soap|detergent|tissue|toothpaste|shampoo|potato|onion|eggs|default)\.svg$/;
+const legacyPlaceholder = /^\/images\/grocery\/default\.(?:jpg|svg)$/;
+const bundledIllustration = /^\/images\/grocery\/(rice|sugar|lentils|flour|milk|tea|water|soda|biscuits|chips|soap|detergent|tissue|toothpaste|shampoo|potato|onion|eggs)\.svg$/;
 function trimCache() {
   const unused = [...cache.entries()].filter(([id, entry]) => entry.users === 0 && !pending.has(id)).sort((a, b) => a[1].accessed - b[1].accessed);
   while (cache.size > 32 && unused.length) {const [id, entry] = unused.shift()!; URL.revokeObjectURL(entry.url); cache.delete(id);}
@@ -84,15 +85,16 @@ export function ProductPhoto({src = '', alt = '', showCredit = false, fallbackSr
     window.addEventListener('cloud-contact', contact);
     return () => {active = false; window.removeEventListener('online', online); window.removeEventListener('cloud-contact', contact); if (acquired) acquired.users = Math.max(0, acquired.users - 1); trimCache();};
   }, [reference, local, id, sourceId]);
-  const url = local ? resolved?.reference === reference ? resolved.url : '' : src.replace(bundledIllustration, '/images/grocery/$1.jpg');
-  if (!url) return <span className={`product-photo-empty ${props.className ?? ''}`} role="img" aria-label={alt || tr("No product photo")} style={props.style} />;
+  const originalUrl = legacyPlaceholder.test(src) ? DEFAULT_PRODUCT_IMAGE : src.replace(bundledIllustration, '/images/grocery/$1.jpg');
+  const url = local ? (resolved?.reference === reference ? resolved.url : '') : originalUrl;
+  if (!url || (url === DEFAULT_PRODUCT_IMAGE && failedSource === url)) return <span className={`product-photo-empty ${props.className ?? ''}`} role="img" aria-label={alt || tr("No product photo")} style={props.style} />;
   const credit = resolved?.reference === reference ? resolved.credit : undefined;
   const catalog = credit && photoCatalogs[credit.catalog];
   const attribution = catalog ? "Photo by " + catalog.name + " contributors, CC BY-SA 3.0, resized" : undefined;
   return <>
     <img {...props} src={fallbackSrc && failedSource === url ? fallbackSrc : url} alt={alt} title={props.title ?? attribution}
       onError={event => {
-        if (fallbackSrc && failedSource !== url) setFailedSource(url);
+        if ((fallbackSrc || url === DEFAULT_PRODUCT_IMAGE) && failedSource !== url) setFailedSource(url);
         else onError?.(event);
       }} />
     {showCredit && credit && catalog && <a className="product-photo-attribution" title={attribution}

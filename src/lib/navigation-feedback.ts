@@ -1,36 +1,65 @@
 import {useLayoutEffect, useRef} from 'react';
 import type {Page} from '../../shared/types';
+import {getDevicePreferences} from './preferences';
 import '../styles/navigation-feedback.css';
 
 let context: AudioContext | undefined;
 let lastTap = -Infinity;
 
-export function playNavigationTap() { playFeedback(760,420); }
-export function playCartFeedback() { playFeedback(640,960); }
+export function playNavigationTap() { playTap(700, 410, .027, .052); }
+export function playCartFeedback() { playTap(565, 940, .056, .082); }
 
-function playFeedback(from: number, to: number) {
-  if (!window.AudioContext || performance.now() - lastTap < 55) return;
+export function prepareSaleFeedback() {
   try {
+    if (!getDevicePreferences().soundEffects || !window.AudioContext) return;
     const audio = context ??= new AudioContext();
-    lastTap = performance.now();
     if (audio.state === 'suspended') void audio.resume().catch(() => {});
+  } catch {
+    // Audio feedback is optional and must never block the register.
+  }
+}
+
+export function playSaleFeedback() {
+  const audio = context;
+  if (!getDevicePreferences().soundEffects || audio?.state !== 'running') return;
+  try {
     const start = audio.currentTime;
-    const tone = audio.createOscillator();
-    const volume = audio.createGain();
-    tone.type = 'triangle';
-    tone.frequency.setValueAtTime(from, start);
-    tone.frequency.exponentialRampToValueAtTime(to, start + .046);
-    volume.gain.setValueAtTime(.001, start);
-    volume.gain.linearRampToValueAtTime(.052, start + .006);
-    volume.gain.exponentialRampToValueAtTime(.001, start + .054);
-    tone.connect(volume);
-    volume.connect(audio.destination);
-    tone.addEventListener('ended', () => {tone.disconnect(); volume.disconnect();}, {once: true});
-    tone.start(start);
-    tone.stop(start + .058);
+    playTone(audio, start, 523.25, 523.25, .047, .110);
+    playTone(audio, start + .062, 659.25, 659.25, .042, .135);
+    playTone(audio, start + .113, 783.99, 783.99, .032, .175);
+  } catch {
+    // An unavailable audio device must never affect a recorded payment.
+  }
+}
+
+function playTap(from: number, to: number, gain: number, duration: number) {
+  const now = performance.now();
+  if (!getDevicePreferences().soundEffects || now - lastTap < 55) return;
+  prepareSaleFeedback();
+  const audio = context;
+  if (!audio) return;
+  try {
+    lastTap = now;
+    playTone(audio, audio.currentTime, from, to, gain, duration);
   } catch {
     // Audio feedback is optional and must never block navigation.
   }
+}
+
+function playTone(audio: AudioContext, start: number, from: number, to: number, gain: number, duration: number) {
+  const tone = audio.createOscillator();
+  const volume = audio.createGain();
+  tone.type = 'triangle';
+  tone.frequency.setValueAtTime(from, start);
+  tone.frequency.exponentialRampToValueAtTime(to, start + duration - .012);
+  volume.gain.setValueAtTime(.001, start);
+  volume.gain.linearRampToValueAtTime(gain, start + .008);
+  volume.gain.exponentialRampToValueAtTime(.001, start + duration - .004);
+  tone.connect(volume);
+  volume.connect(audio.destination);
+  tone.addEventListener('ended', () => {tone.disconnect(); volume.disconnect();}, {once: true});
+  tone.start(start);
+  tone.stop(start + duration);
 }
 
 export function reducedMotion() {

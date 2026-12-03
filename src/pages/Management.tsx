@@ -540,7 +540,7 @@ export default function Management({ page }: { page: Page }) {
     settings: [
       "Workspace settings",
       "",
-      "Set up සළුව Fashon for the way you work.",
+      "Manage සළුව_Fashon and device settings.",
       "",
     ],
   };
@@ -1247,7 +1247,7 @@ export default function Management({ page }: { page: Page }) {
         isWithin(shift.openedAt, range, data.serverTime),
     );
     downloadCSV(`retail-pos-day-end-${dayKey(data.serverTime)}.csv`, [
-      ["සළුව Fashon — Day-end reconciliation"],
+      ["සළුව_Fashon — Day-end reconciliation"],
       ["Branch", data.branch.name],
       ["Period", range],
       ["Generated", dateTime(data.serverTime)],
@@ -1352,7 +1352,7 @@ export default function Management({ page }: { page: Page }) {
         .join("");
       printWindow.document.open();
       printWindow.document.write(
-        `<!doctype html><html lang="en"><head><title>Income & expenses — සළුව Fashon</title><style>body{font:12px Arial,sans-serif;color:#17251d;padding:35px}h1{font-size:24px;margin:0 0 7px}p{color:#627267}.summary{display:flex;gap:45px;border-block:1px solid #cbd5ce;padding:20px 0;margin:25px 0}.summary strong{display:block;font-size:18px;margin-top:8px}table{border-collapse:collapse;width:100%;font-size:11px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #dde3df}.amount{text-align:right}footer{color:#7b8a80;margin-top:30px;font-size:10px}@page{size:A4;margin:15mm}@media print{body{padding:0}}</style></head><body><h1>${escape(data.settings.businessName)}</h1><p>Income & expense report · ${escape(data.branch.name)}<br>${escape(reportFrom)} to ${escape(reportTo)}</p><div class="summary"><div>Income received<strong>${escape(money(report.income))}</strong></div><div>Expenses paid<strong>${escape(money(report.expense))}</strong></div><div>Net cash flow<strong>${escape(money(report.net))}</strong></div></div><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Method</th><th class="amount">Amount</th></tr></thead><tbody>${rows || '<tr><td colspan="5">No transactions in this period.</td></tr>'}</tbody></table><footer>Generated ${escape(dateTime(data.serverTime))} · Credit sales are recognised as income when collected.</footer></body></html>`,
+        `<!doctype html><html lang="en"><head><title>Income & expenses — සළුව_Fashon</title><style>body{font:12px Arial,sans-serif;color:#17251d;padding:35px}h1{font-size:24px;margin:0 0 7px}p{color:#627267}.summary{display:flex;gap:45px;border-block:1px solid #cbd5ce;padding:20px 0;margin:25px 0}.summary strong{display:block;font-size:18px;margin-top:8px}table{border-collapse:collapse;width:100%;font-size:11px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #dde3df}.amount{text-align:right}footer{color:#7b8a80;margin-top:30px;font-size:10px}@page{size:A4;margin:15mm}@media print{body{padding:0}}</style></head><body><h1>${escape(data.settings.businessName)}</h1><p>Income & expense report · ${escape(data.branch.name)}<br>${escape(reportFrom)} to ${escape(reportTo)}</p><div class="summary"><div>Income received<strong>${escape(money(report.income))}</strong></div><div>Expenses paid<strong>${escape(money(report.expense))}</strong></div><div>Net cash flow<strong>${escape(money(report.net))}</strong></div></div><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Method</th><th class="amount">Amount</th></tr></thead><tbody>${rows || '<tr><td colspan="5">No transactions in this period.</td></tr>'}</tbody></table><footer>Generated ${escape(dateTime(data.serverTime))} · Credit sales are recognised as income when collected.</footer></body></html>`,
       );
       printWindow.document.close();
       printWindow.focus();
@@ -2852,7 +2852,7 @@ export default function Management({ page }: { page: Page }) {
                           : dialog === "purchase"
                             ? tr("Record a purchase")
                             : dialog === "customer"
-                              ? tr("Add a guest")
+                              ? tr("Add customer")
                               : dialog === "staff"
                                 ? tr("Invite a team member")
                                 : dialog === "expense"
@@ -2894,7 +2894,7 @@ export default function Management({ page }: { page: Page }) {
                     required
                     minLength={2}
                     maxLength={120}
-                    placeholder={tr("e.g. Basmati rice")}
+                    placeholder={tr("e.g. Cotton Shirt · Navy · M")}
                   />
                 </Field>
                 <Field label={tr("Stock category")}>
@@ -2919,7 +2919,7 @@ export default function Management({ page }: { page: Page }) {
                     className="select"
                     name="unit"
                     required
-                    defaultValue="kg"
+                    defaultValue="pcs"
                   >
                     <option value="kg">{tr("Kilograms (kg)")}</option>
                     <option value="g">{tr("Grams (g)")}</option>
@@ -2976,21 +2976,21 @@ export default function Management({ page }: { page: Page }) {
                   </select>
                 </Field>
                 {stockCategory === "prepared" && (
-                  <Field label={tr("Linked menu item")} full>
+                  <Field label={tr("Linked product")} full>
                     <select
                       className="select"
                       name="menuItemId"
                       required
                       defaultValue=""
                     >
-                      <option value="">{tr("Select a prepared menu item")}</option>
+                      <option value="">{tr("Select a tracked product")}</option>
                       {data.menu
                         .filter(
                           (item) =>
                             item.stockMode === "prepared" &&
                             !inventory.some(
                               (stock) =>
-                                stock.category === "prepared" &&
+                                ["prepared", "resale"].includes(stock.category) &&
                                 stock.menuItemId === item.id,
                             ),
                         )
@@ -3000,7 +3000,7 @@ export default function Management({ page }: { page: Page }) {
                           </option>
                         ))}
                     </select>
-                    <small className="field-hint">{tr("Create the dish in Settings → Menu & recipes first, then link its prepared stock here.")}</small>
+                    <small className="field-hint">{tr("Create the product in Products before linking its stock.")}</small>
                   </Field>
                 )}
               </div>

@@ -1017,7 +1017,7 @@ body {
   z-index: -1;
   pointer-events: none;
   background:
-    url("/images/chandana-register.webp") no-repeat 63% 19% / 174px auto,
+    url("/images/fashion/editorial.jpg") no-repeat 63% 19% / 174px auto,
     radial-gradient(ellipse at 49% 95%, #034afa95, transparent 55%),
     linear-gradient(104deg, #05102d8c 20%, transparent 52%, #080f2f 84%);
 }

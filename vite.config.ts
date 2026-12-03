@@ -8,9 +8,9 @@ export default defineConfig({
     registerType: 'prompt',
     includeAssets: ['icons/app-icon-192.png', 'icons/app-icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'],
     manifest: {
-      name: 'සළුව Fashon — Fashion POS', short_name: 'සළුව Fashon',
+      name: 'සළුව_Fashon — Fashion POS', short_name: 'සළුව_Fashon',
       description: 'Fashion retail and wholesale, apparel stock and customer accounts',
-      theme_color: '#f7f4ef', background_color: '#f7f4ef', display: 'standalone',
+      theme_color: '#071020', background_color: '#071020', display: 'standalone',
       lang: 'en', id: '/', scope: '/', start_url: '/',
       icons: [
         {src:'/icons/app-icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},
@@ -20,7 +20,7 @@ export default defineConfig({
     },
     workbox: {
       clientsClaim:true,
-      globPatterns:['**/*.{js,css,html}', '**/noto-sans-sinhala-sinhala-*.woff2', 'images/fashion/*.{jpg,jpeg,webp,png}'], maximumFileSizeToCacheInBytes: 4_000_000,
+      globPatterns:['**/*.{js,css,html}', '**/noto-sans-sinhala-sinhala-*.woff', 'images/fashion/*.{jpg,jpeg,webp,png}'], maximumFileSizeToCacheInBytes: 4_000_000,
       navigateFallbackDenylist:[/^\/api\//], cleanupOutdatedCaches:true,
       runtimeCaching:[{
         urlPattern:({request,url})=>request.destination==='font' && url.origin===self.location.origin,

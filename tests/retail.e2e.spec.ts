@@ -4,7 +4,7 @@ test.setTimeout(120000);
 test.use({storageState:{cookies:[],origins:[]},serviceWorkers:'allow'});
 
 async function setup(page:Page){
- await page.goto('/?local=1');await page.getByRole('button',{name:'Create your store',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Set up this device',exact:true});await dialog.getByLabel(/^Owner PIN/).fill('98765432');await dialog.getByLabel('Confirm owner PIN',{exact:true}).fill('98765432');await dialog.getByRole('checkbox').check();await dialog.getByRole('button',{name:'Create device workspace',exact:true}).click();await expect(page.getByRole('heading',{name:/Point of sale/,level:1})).toBeVisible();await expect(page.locator('.product-card')).toHaveCount(18);
+ await page.goto('/?local=1');await page.getByRole('button',{name:'Create your store',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Set up this device',exact:true});await dialog.getByLabel(/^Owner PIN/).fill('98765432');await dialog.getByLabel('Confirm owner PIN',{exact:true}).fill('98765432');await dialog.getByRole('checkbox').check();await dialog.getByRole('button',{name:'Create device workspace',exact:true}).click();await expect(page.getByRole('heading',{name:/Point of sale/,level:1})).toBeVisible();await expect(page.locator('.product-card')).toHaveCount(16);
 }
 async function nav(page:Page,name:string){const toggle=page.getByRole('button',{name:'Open navigation',exact:true});if(await toggle.isVisible()&&!await page.locator('.sidebar').evaluate(el=>el.classList.contains('mobile-open')))await toggle.click();await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:new RegExp('^'+name)}).click();}
 async function cart(page:Page){const trigger=page.locator('.mobile-cart-button');if(await trigger.isVisible()&&!await page.locator('.order-panel').evaluate(el=>el.classList.contains('cart-open')))await trigger.click();}
@@ -13,10 +13,10 @@ async function cache(page:Page){const controlled=await page.evaluate(async()=>{c
 async function records<T=any>(page:Page,kind:string):Promise<T[]>{return page.evaluate(kind=>new Promise<any[]>((resolve,reject)=>{const request=indexedDB.open('demo-mart-local-workspace-v1');request.onerror=()=>reject(request.error);request.onsuccess=()=>{const db=request.result,tx=db.transaction('records'),rows=tx.objectStore('records').getAll();tx.oncomplete=()=>{db.close();resolve(rows.result.filter(row=>row.kind===kind).map(row=>row.value));};};}),kind);}
 
 test('retail and wholesale toggle reprices a draft, survives hold/resume and saves a wholesale receipt',async({page})=>{
- await setup(page);await page.getByRole('button',{name:'Add Cream biscuits',exact:true}).click();await page.getByRole('button',{name:'Add one more Cream biscuits',exact:true}).click();await expect(page.locator('.order-total')).toContainText('360.00');
- await page.getByRole('group',{name:'Selling price mode'}).getByRole('button',{name:/Wholesale/}).click();await expect(page.locator('.order-total')).toContainText('338.40');await expect(page.getByRole('group',{name:'Selling price mode'}).getByRole('button',{name:/Wholesale/})).toHaveAttribute('aria-pressed','true');
- await page.getByRole('button',{name:/^Hold bill/}).click();const hold=page.getByRole('dialog',{name:'Hold bill',exact:true});await hold.getByLabel('Bill label',{exact:true}).fill('Wholesale order');await hold.getByRole('button',{name:'Hold bill',exact:true}).click();await nav(page,'Held bills');await page.getByRole('button',{name:/Resume bill/}).click();await expect(page.getByRole('heading',{name:/Point of sale/,level:1})).toBeVisible();await expect(page.locator('.order-total')).toContainText('338.40');
- await page.getByRole('button',{name:'Charge order',exact:true}).click();const payment=page.getByRole('dialog',{name:'Take payment',exact:true});await payment.getByRole('button',{name:'Confirm payment',exact:true}).click();const receipt=page.getByRole('dialog',{name:'Order receipt',exact:true});await expect(receipt).toContainText('Wholesale');await expect(receipt).toContainText('338.40');const saved=await records(page,'order');expect(saved).toHaveLength(1);expect(saved[0].priceMode).toBe('wholesale');expect(saved[0].total).toBe(33840);await receipt.getByRole('button',{name:'Close',exact:true}).click();await page.screenshot({path:'artifacts/retail-desktop.png',fullPage:true});
+ await setup(page);await page.getByRole('button',{name:'Add Classic Buckle Belt · M · Tan',exact:true}).click();await page.getByRole('button',{name:'Add one more Classic Buckle Belt · M · Tan',exact:true}).click();await expect(page.locator('.order-total')).toContainText('3,580.00');
+ await page.getByRole('group',{name:'Selling price mode'}).getByRole('button',{name:/Wholesale/}).click();await expect(page.locator('.order-total')).toContainText('3,222.00');await expect(page.getByRole('group',{name:'Selling price mode'}).getByRole('button',{name:/Wholesale/})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:/^Hold bill/}).click();const hold=page.getByRole('dialog',{name:'Hold bill',exact:true});await hold.getByLabel('Bill label',{exact:true}).fill('Wholesale order');await hold.getByRole('button',{name:'Hold bill',exact:true}).click();await nav(page,'Held bills');await page.getByRole('button',{name:/Resume bill/}).click();await expect(page.getByRole('heading',{name:/Point of sale/,level:1})).toBeVisible();await expect(page.locator('.order-total')).toContainText('3,222.00');
+ await page.getByRole('button',{name:'Charge order',exact:true}).click();const payment=page.getByRole('dialog',{name:'Take payment',exact:true});await payment.getByRole('button',{name:'Confirm payment',exact:true}).click();const receipt=page.getByRole('dialog',{name:'Order receipt',exact:true});await expect(receipt).toContainText('Wholesale');await expect(receipt).toContainText('3,222.00');const saved=await records(page,'order');expect(saved).toHaveLength(1);expect(saved[0].priceMode).toBe('wholesale');expect(saved[0].total).toBe(322200);await receipt.getByRole('button',{name:'Close',exact:true}).click();await page.screenshot({path:'artifacts/retail-desktop.png',fullPage:true});
 });
 
 test('phone register adds a photo product and completes cash, card and QR payments entirely offline, then reopens without a PIN prompt',async({page,context})=>{
@@ -28,8 +28,8 @@ test('phone register adds a photo product and completes cash, card and QR paymen
 });
 
 test('offline Customer Loan accepts a downpayment and a partial later collection without clearing the remaining debt',async({page,context})=>{
- await setup(page);await cache(page);await context.setOffline(true);await page.getByRole('button',{name:'Add Cream biscuits',exact:true}).click();await page.getByRole('button',{name:'Add one more Cream biscuits',exact:true}).click();await page.getByRole('button',{name:/^Customer Loan/}).click();const customer=page.getByRole('dialog',{name:'Customer Loan',exact:true});const fresh=customer.getByRole('button',{name:'New customer',exact:true});if(await fresh.isVisible())await fresh.click();await customer.getByLabel('Customer name',{exact:true}).fill('Retail Loan Customer');await customer.getByLabel('Phone number',{exact:true}).fill('0771234567');await customer.getByRole('button',{name:'Continue to loan',exact:true}).click();const payment=page.getByRole('dialog',{name:'Take payment',exact:true});await payment.getByLabel('Paid now (cash) (LKR)',{exact:true}).fill('100');await payment.getByRole('checkbox').check();await payment.getByRole('button',{name:'Confirm cash & loan',exact:true}).click();await page.getByRole('dialog',{name:'Order receipt',exact:true}).getByRole('button',{name:'Close',exact:true}).click();
- await nav(page,'Customers & loans');const row=page.getByRole('row').filter({hasText:'Retail Loan Customer'});await expect(row).toContainText('260.00');await row.getByRole('button',{name:'Ledger & collect',exact:true}).click();const ledger=page.getByRole('dialog',{name:'Customer ledger & collection',exact:true});await ledger.getByLabel('Amount received (LKR)',{exact:true}).fill('60');await ledger.getByRole('button',{name:'Record collection',exact:true}).click();await expect(ledger).toHaveCount(0);await expect(row).toContainText('200.00');const entries=await records(page,'credit');expect(entries.filter(row=>row.type==='sale').reduce((s,row)=>s+row.amount,0)-entries.filter(row=>row.type==='collection').reduce((s,row)=>s+row.amount,0)).toBe(20000);
+ await setup(page);await cache(page);await context.setOffline(true);await page.getByRole('button',{name:'Add Classic Buckle Belt · M · Tan',exact:true}).click();await page.getByRole('button',{name:'Add one more Classic Buckle Belt · M · Tan',exact:true}).click();await page.getByRole('button',{name:/^Customer Loan/}).click();const customer=page.getByRole('dialog',{name:'Customer Loan',exact:true});const fresh=customer.getByRole('button',{name:'New customer',exact:true});if(await fresh.isVisible())await fresh.click();await customer.getByLabel('Customer name',{exact:true}).fill('Retail Loan Customer');await customer.getByLabel('Phone number',{exact:true}).fill('0771234567');await customer.getByRole('button',{name:'Continue to loan',exact:true}).click();const payment=page.getByRole('dialog',{name:'Take payment',exact:true});await payment.getByLabel('Paid now (cash) (LKR)',{exact:true}).fill('100');await payment.getByRole('checkbox').check();await payment.getByRole('button',{name:'Confirm cash & loan',exact:true}).click();await page.getByRole('dialog',{name:'Order receipt',exact:true}).getByRole('button',{name:'Close',exact:true}).click();
+ await nav(page,'Customers & loans');const row=page.getByRole('row').filter({hasText:'Retail Loan Customer'});await expect(row).toContainText('3,480.00');await row.getByRole('button',{name:'Ledger & collect',exact:true}).click();const ledger=page.getByRole('dialog',{name:'Customer ledger & collection',exact:true});await ledger.getByLabel('Amount received (LKR)',{exact:true}).fill('60');await ledger.getByRole('button',{name:'Record collection',exact:true}).click();await expect(ledger).toHaveCount(0);await expect(row).toContainText('3,420.00');const entries=await records(page,'credit');expect(entries.filter(row=>row.type==='sale').reduce((s,row)=>s+row.amount,0)-entries.filter(row=>row.type==='collection').reduce((s,row)=>s+row.amount,0)).toBe(342000);
 });
 
 test('offline staff attendance, advance, loan repayment, salary recovery and payslip work from the actual screens',async({page,context})=>{
@@ -44,14 +44,14 @@ test('offline staff attendance, advance, loan repayment, salary recovery and pay
 
 test('a purchase refreshes branch cost and a price edit in another tab preserves that cost', async ({page, context}) => {
   await setup(page);
-  const productName = 'Cream biscuits';
+  const productName = 'Classic Buckle Belt';
   const stock = (await records(page, 'inventory')).find(item => item.name === productName);
   const supplier = (await records(page, 'supplier'))[0];
   const unitCost = stock.unitCost / 100;
   const averageCost = unitCost + 10;
   const format = (amount: number) => amount.toLocaleString('en-LK', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   await nav(page, 'Products');
-  await page.getByRole('button', {name: 'Edit ' + productName, exact: true}).click();
+  await page.getByRole('button', {name: 'Edit ' + productName + ' · M · Tan', exact: true}).click();
   const editor = page.getByRole('dialog', {name: 'Edit product', exact: true});
   await expect(editor.getByLabel('Cost per unit (LKR)', {exact: true})).toHaveValue(String(unitCost));
 
@@ -82,8 +82,11 @@ test('a purchase refreshes branch cost and a price edit in another tab preserves
     const download = page.waitForEvent('download');
     await page.getByRole('button', {name: 'Export', exact: true}).click();
     const csv = readFileSync((await (await download).path())!, 'utf8');
-    const line = csv.split('\n').find(row => row.startsWith('"Cream biscuits",'));
-    expect(line?.split(',')[6]).toBe('"' + averageCost + '"');
+    const [header, ...products] = csv.trimStart().split('\n');
+    const costColumn = header.split(',').indexOf('"Cost (LKR)"');
+    expect(costColumn).toBeGreaterThanOrEqual(0);
+    const line = products.find(row => row.startsWith('"' + productName + '",'));
+    expect(line?.split(',')[costColumn]).toBe('"' + averageCost + '"');
   } finally {
     await purchasing.close();
   }

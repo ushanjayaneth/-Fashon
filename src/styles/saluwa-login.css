@@ -1,0 +1,389 @@
+.saluwa-signin {
+  --signin-surface: #081427;
+  --signin-panel: #0c1b32;
+  --signin-input: #081629;
+  --signin-border: #36527a;
+  --signin-ink: #f3f7ff;
+  --signin-muted: #aabedc;
+  --signin-accent: #50c9ff;
+  --signin-error-ink: #ffd1d7;
+  --signin-error-bg: #422235;
+  color: var(--signin-ink);
+  background: var(--signin-surface);
+  grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.saluwa-signin.is-light {
+  --signin-surface: #e9f1fe;
+  --signin-panel: #fff;
+  --signin-input: #f5f8fe;
+  --signin-border: #a5b8d7;
+  --signin-ink: #101d35;
+  --signin-muted: #415476;
+  --signin-accent: #0368bd;
+  --signin-error-ink: #912643;
+  --signin-error-bg: #fff0f3;
+}
+
+.saluwa-signin .login-art {
+  isolation: isolate;
+  justify-content: space-between;
+  gap: clamp(36px, 7vh, 90px);
+  min-width: 0;
+  padding: clamp(27px, 4.4vw, 72px);
+  border: 0;
+  color: #f8fbff;
+  background:
+    linear-gradient(90deg, #030a17ce 0%, #06102088 38%, #09152a16 76%),
+    linear-gradient(0deg, #030b19f5 1%, #0410203b 64%, #040c1952 100%),
+    url('/images/fashion/studio-rail.jpg') 64% 50% / cover no-repeat #071426;
+}
+
+.saluwa-signin .login-art::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 13%;
+  background: linear-gradient(180deg, #37a6f0, #1371df 58%, #0b377a);
+  clip-path: polygon(calc(100% - 3px) 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.saluwa-signin .login-art .brand {
+  gap: 13px;
+  padding: 0;
+}
+
+.saluwa-signin .login-art .brand-mark {
+  flex: 0 0 auto;
+  width: 54px;
+  height: 54px;
+  border: 1px solid #6ecfff67;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #18437c, #071b3d);
+  color: #78daff;
+  box-shadow: 0 6px 24px #06102c7d;
+}
+
+.saluwa-signin .login-art .brand-name {
+  color: #fff;
+  font-size: clamp(17px, 1.8vw, 26px);
+  line-height: 1.25;
+}
+
+.saluwa-signin .login-art .brand-caption {
+  color: #b8cef0;
+}
+
+.saluwa-signin .login-copy {
+  margin: 0;
+  max-width: 100%;
+  padding: 0 7% 4vh 0;
+}
+
+.saluwa-signin .login-copy h1 {
+  margin: 0 0 19px;
+  max-width: 13ch;
+  color: #fff;
+  font-size: clamp(42px, 5.6vw, 90px);
+  font-weight: 760;
+  line-height: .99;
+  letter-spacing: -.056em;
+  text-shadow: 0 3px 14px #0107168f;
+}
+
+.saluwa-signin .login-copy h1 em {
+  color: #59d3ff;
+}
+
+.saluwa-signin .login-copy p {
+  max-width: 36ch;
+  margin: 0;
+  color: #e1eaff;
+  font-size: clamp(14px, 1.3vw, 18px);
+  line-height: 1.5;
+}
+
+.saluwa-signin .login-panel {
+  min-width: 0;
+  justify-content: center;
+  padding: clamp(21px, 4vw, 64px);
+  color: var(--signin-ink);
+  background: radial-gradient(ellipse at 82% 0%, #188df221, transparent 53%), var(--signin-surface);
+}
+
+.saluwa-signin .login-panel::before { content: none; }
+
+.saluwa-signin .login-box {
+  width: min(100%, 480px);
+  padding: clamp(23px, 2.7vw, 44px);
+  border: 1px solid var(--signin-border);
+  border-radius: 25px;
+  background: var(--signin-panel);
+  box-shadow: 0 17px 44px #020b2330;
+}
+
+.saluwa-signin .login-controls,
+.saluwa-signin .saluwa-login-actions,
+.saluwa-signin .login-bottom {
+  display: flex;
+  align-items: center;
+}
+
+.saluwa-signin .login-controls {
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 23px;
+}
+
+.saluwa-signin .saluwa-login-actions { gap: 8px; }
+
+.saluwa-signin .login-lock,
+.saluwa-signin .saluwa-login-actions button {
+  border: 1px solid var(--signin-border);
+  background: var(--signin-input);
+  color: var(--signin-accent);
+}
+
+.saluwa-signin .login-lock {
+  width: 57px;
+  height: 57px;
+  margin: 0;
+  border-radius: 17px;
+  box-shadow: 0 5px 18px #1279f52b;
+}
+
+.saluwa-signin .saluwa-login-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.saluwa-signin .login-box h2 {
+  color: var(--signin-ink);
+  font-size: clamp(27px, 3vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -.037em;
+  margin-bottom: 0;
+}
+
+.saluwa-signin .login-box > p {
+  color: var(--signin-muted);
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 11px 0 24px;
+}
+
+.saluwa-signin .login-box .demo-caption {
+  font-size: 12px;
+  margin: 9px 0;
+}
+
+.saluwa-signin .login-box .field {
+  gap: 9px;
+  color: var(--signin-ink);
+  font-size: 14px;
+}
+
+.saluwa-signin .saluwa-pin-control { position: relative; }
+
+.saluwa-signin .saluwa-pin-icon,
+.saluwa-signin .saluwa-pin-visibility {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--signin-muted);
+}
+
+.saluwa-signin .saluwa-pin-icon { left: 16px; pointer-events: none; }
+
+.saluwa-signin .saluwa-pin-visibility {
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.saluwa-signin .saluwa-pin-visibility:hover { color: var(--signin-accent); }
+
+.saluwa-signin .pin-input {
+  width: 100%;
+  height: 56px;
+  margin: 0;
+  padding: 0 52px 0 45px;
+  border: 1px solid var(--signin-border);
+  border-radius: 12px;
+  background: var(--signin-input);
+  color: var(--signin-ink);
+  font-size: 18px;
+  letter-spacing: .18em;
+  text-align: start;
+}
+
+.saluwa-signin .pin-input::placeholder {
+  color: var(--signin-muted);
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.saluwa-signin :is(button, input):focus-visible {
+  outline: 2px solid var(--signin-accent);
+  outline-offset: 2px;
+}
+
+.saluwa-signin .login-box .error-message {
+  border: 1px solid #e85578a0;
+  background: var(--signin-error-bg);
+  color: var(--signin-error-ink);
+  margin: 0 0 16px;
+}
+
+.saluwa-signin .login-box .login-submit {
+  min-height: 53px;
+  height: auto;
+  margin-top: 11px;
+  padding: 11px 16px;
+  border: 1px solid #28b7ff;
+  border-radius: 12px;
+  background: linear-gradient(105deg, #007cae, #0650e6 88%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 7px 18px #005ae346;
+  transition: transform 130ms ease;
+}
+
+.saluwa-signin .login-box .login-submit:not(:disabled):hover {
+  background: linear-gradient(105deg, #006d99, #0c46c1 88%);
+}
+
+.saluwa-signin .login-box .login-submit:not(:disabled):active { transform: scale(.985); }
+
+.saluwa-signin .login-box :is(.demo-login, .device-login-option button:not(.button-primary)) {
+  border-color: var(--signin-border);
+  background: var(--signin-input);
+  color: var(--signin-ink);
+}
+
+.saluwa-signin .login-divider,
+.saluwa-signin .login-bottom {
+  color: var(--signin-muted);
+  font-size: 12px;
+}
+
+.saluwa-signin .login-divider::before,
+.saluwa-signin .login-divider::after { background: var(--signin-border); }
+
+.saluwa-signin .login-bottom {
+  position: static;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 18px;
+  text-align: center;
+}
+
+.saluwa-signin .login-bottom > svg { color: var(--signin-accent); }
+.saluwa-signin .login-bottom button { color: var(--signin-ink); }
+
+@media (max-width: 760px) {
+  .saluwa-signin {
+    display: grid;
+    min-height: 100dvh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content minmax(max-content, 1fr);
+  }
+
+  .saluwa-signin .login-art .brand-wordmark { display: block; }
+
+  .saluwa-signin .login-art {
+    display: flex;
+    min-height: clamp(245px, 40vh, 330px);
+    gap: 29px;
+    padding: 21px 23px 26px;
+    background-position: center, center, 71% 57%;
+  }
+
+  .saluwa-signin .login-art::after {
+    inset: auto 0 0;
+    width: 100%;
+    height: 2px;
+    clip-path: none;
+    background: linear-gradient(90deg, #5bcaff, #1d57eb, #0b245d);
+  }
+
+  .saluwa-signin .login-art .brand-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+  }
+
+  .saluwa-signin .login-art .brand-mark > svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .saluwa-signin .login-copy { padding: 0; }
+
+  .saluwa-signin .login-copy h1 {
+    font-size: clamp(35px, 9vw, 58px);
+    margin-bottom: 10px;
+  }
+
+  .saluwa-signin .login-copy p {
+    max-width: 30ch;
+    font-size: 13px;
+    line-height: 1.42;
+  }
+
+  .saluwa-signin .login-panel {
+    min-height: auto;
+    padding: 17px 15px max(22px, env(safe-area-inset-bottom));
+  }
+
+  .saluwa-signin .login-box {
+    padding: 19px 18px 22px;
+    border-radius: 20px;
+  }
+
+  .saluwa-signin .login-controls { margin-bottom: 14px; }
+
+  .saluwa-signin .login-lock {
+    width: 45px;
+    height: 45px;
+    border-radius: 13px;
+  }
+
+  .saluwa-signin .login-box > p { margin-bottom: 17px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .saluwa-signin .login-box {
+    animation: saluwa-signin-arrive 325ms cubic-bezier(.2, .74, .22, 1) both;
+  }
+
+  .saluwa-signin .login-copy {
+    animation: saluwa-signin-arrive 385ms cubic-bezier(.2, .74, .22, 1) both;
+  }
+}
+
+@keyframes saluwa-signin-arrive {
+  from { opacity: .25; transform: translateY(13px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saluwa-signin .login-box .login-submit { transition: none; }
+}

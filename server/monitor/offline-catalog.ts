@@ -1,6 +1,6 @@
 import {z} from 'zod';
 import {apparelVariantFields} from '../../shared/fashion-schema.js';
-import {isWritableProductImageReference} from '../../shared/media.js';
+import {DEFAULT_PRODUCT_IMAGE, isWritableProductImageReference} from '../../shared/media.js';
 import type {OfflineCloudEffect} from '../../shared/offline-cloud.js';
 import {staffRecordSchemas} from '../../shared/staff-schema.js';
 
@@ -43,7 +43,7 @@ export function validateCatalogRecord(kind:string,value:Record<string,unknown>,p
   const schema=({category,menu,inventory,recipe,supplier,settings,purchase,production,supplierPayment,...staffRecordSchemas} as Record<string,z.ZodType>)[kind];
   if(!schema)return;
   // The stored photo carries forward during edits to other fields, including legacy imports.
-  const record=kind==='menu'&&preserveMenuPhoto?{...value,image:'/images/grocery/default.jpg'}:value;
+  const record=kind==='menu'&&preserveMenuPhoto?{...value,image:DEFAULT_PRODUCT_IMAGE}:value;
   const parsed=schema.safeParse(record);
   if(!parsed.success)fail(`Invalid offline ${kind}: ${parsed.error.issues.map(issue=>`${issue.path.join('.')}: ${issue.message}`).join('; ')}`,'INVALID_OFFLINE_RECORD');
   if(kind==='recipe'){

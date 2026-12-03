@@ -21,11 +21,11 @@ export const shortcutActions=[
 ] as const;
 export type ShortcutAction=typeof shortcutActions[number]['id'];
 export type ReceiptLayout=Pick<Settings,'receiptPaperWidthMm'|'receiptContentWidthMm'|'receiptMarginMm'|'receiptOffsetMm'|'receiptFontSize'>;
-export interface DevicePreferences{fontScale:number;shortcuts:Record<ShortcutAction,string>;receipt:Partial<ReceiptLayout>}
+export interface DevicePreferences{fontScale:number;soundEffects:boolean;shortcuts:Record<ShortcutAction,string>;receipt:Partial<ReceiptLayout>}
 const key='retail-pos-device-preferences';
-const defaults:DevicePreferences={fontScale:1,shortcuts:Object.fromEntries(shortcutActions.map(action=>[action.id,action.defaultKey])) as Record<ShortcutAction,string>,receipt:{}};
+const defaults:DevicePreferences={fontScale:1,soundEffects:true,shortcuts:Object.fromEntries(shortcutActions.map(action=>[action.id,action.defaultKey])) as Record<ShortcutAction,string>,receipt:{}};
 let current:DevicePreferences=read();
-function read():DevicePreferences{try{const stored=JSON.parse(localStorage.getItem(key)||'null');return {fontScale:Math.min(1.4,Math.max(.9,Number(stored?.fontScale)||1)),shortcuts:{...defaults.shortcuts,...stored?.shortcuts},receipt:stored?.receipt||{}};}catch{return structuredClone(defaults);}}
+function read():DevicePreferences{try{const stored=JSON.parse(localStorage.getItem(key)||'null');return {fontScale:Math.min(1.4,Math.max(.9,Number(stored?.fontScale)||1)),soundEffects:stored?.soundEffects!==false,shortcuts:{...defaults.shortcuts,...stored?.shortcuts},receipt:stored?.receipt||{}};}catch{return structuredClone(defaults);}}
 const subscribe=(callback:()=>void)=>{window.addEventListener('device-preferences',callback);const storage=(event:StorageEvent)=>{if(event.key===key){current=read();callback();}};window.addEventListener('storage',storage);return()=>{window.removeEventListener('device-preferences',callback);window.removeEventListener('storage',storage);};};
 export function useDevicePreferences(){return useSyncExternalStore(subscribe,()=>current);}
 export function getDevicePreferences(){return current;}

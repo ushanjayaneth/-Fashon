@@ -1290,8 +1290,8 @@ textarea::placeholder {
     min-height: 100dvh;
     padding: 45px 28px 80px;
   }
-  .login-panel:before {
-    content: "Chandana Stores";
+  .login-panel::before {
+    content: "සළුව_Fashon";
     color: #b7f67a;
     font-weight: 700;
     font-size: 12px;

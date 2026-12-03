@@ -1,5 +1,5 @@
 import {useLayoutEffect, useRef} from 'react';
-import {reducedMotion} from './navigation-feedback';
+import {lightweightMotion, reducedMotion} from './navigation-feedback';
 
 export function usePriceModeMotion(mode: 'retail' | 'wholesale') {
   const indicator = useRef<HTMLSpanElement>(null);
@@ -37,12 +37,15 @@ export function usePriceModeMotion(mode: 'retail' | 'wholesale') {
       boxShadow: style.boxShadow,
     });
     pill.hidden = false;
+    const compact = lightweightMotion();
     const offset = from.left - to.left;
+    const widthScale = from.width / to.width;
     const animation = pill.animate([
-      {transform: 'translateX(' + offset + 'px) scaleX(' + from.width / to.width + ')'},
-      {transform: 'translateX(' + offset * .36 + 'px) scale(1.14,.91)', offset: .57},
-      {transform: 'translateX(0) scale(1)', offset: 1},
-    ], {duration: 310, easing: 'cubic-bezier(.23,.66,.37,1)'});
+      {transform: 'translateX(' + offset + 'px) scale(' + widthScale + ', 1)'},
+      {transform: 'translateX(' + offset * .41 + 'px) scale(1.26, .84)', offset: .51},
+      {transform: 'translateX(' + offset * -.035 + 'px) scale(.97, 1.045)', offset: .81},
+      {transform: 'translateX(0) scale(1)'},
+    ], {duration: compact ? 250 : 315, easing: 'cubic-bezier(.22,.67,.37,1)'});
     running.current = animation;
     animation.onfinish = () => {
       if (running.current !== animation) return;

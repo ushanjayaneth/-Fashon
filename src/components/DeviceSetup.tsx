@@ -11,7 +11,7 @@ import '../styles/storage.css';
 
 export function DeviceSetup({onClose,onComplete}:{onClose:()=>void;onComplete:(user:User)=>void}){
   const tr = useTranslation();
-  const [name,setName]=useState('සළුව Fashon');const [owner,setOwner]=useState('Administrator');const [pin,setPin]=useState('');const [confirm,setConfirm]=useState('');
+  const [name,setName]=useState('සළුව_Fashon');const [owner,setOwner]=useState('Administrator');const [pin,setPin]=useState('');const [confirm,setConfirm]=useState('');
   const [demo,setDemo]=useState(false);const [busy,setBusy]=useState(false);const [error,setError]=useState('');
   async function setup(event:FormEvent){
     event.preventDefault();if(busy)return;if(pin!==confirm){setError(tr("The owner PINs do not match."));return;}

@@ -1,7 +1,7 @@
 import {useTranslation} from "../lib/language";
 import {useEffect, useRef} from 'react';
 import {ExternalLink, X} from 'lucide-react';
-import {bundledCatalogPhotos, googlePhotoSearchUrl, relatedPhotoQuery, retailerProductUrl, matchingCatalogPhotos, photoCatalogs, type CatalogPhoto} from '../../shared/product-photo-catalog';
+import {bundledCatalogPhotos, googlePhotoSearchUrl, retailerProductUrl, matchingCatalogPhotos, photoCatalogs, type CatalogPhoto} from '../../shared/product-photo-catalog';
 import {mediaIdFromReference} from '../../shared/media';
 import {usePOS} from '../lib/context';
 import {useBackLayer} from '../lib/navigation';
@@ -31,16 +31,12 @@ export default function ProductPhotoCatalogue({name, query, barcode, remote, loa
   }, [scrollRequest]);
 
   const ownPhotos: CatalogPhoto[] = data.menu.flatMap(item =>
-    mediaIdFromReference(item.image) || /^\/images\/grocery\/[a-z-]+\.jpg$/.test(item.image) && !item.image.endsWith('/default.jpg')
-      ? [{name: item.name, keywords: item.nameSi, barcode: item.barcode, image: item.image, localMarket: true}] : []);
+    mediaIdFromReference(item.image) || /^\/images\/fashion\/[a-z-]+\.jpg$/.test(item.image)
+      ? [{name: item.name, brand: item.brand, size: item.size, keywords: [item.nameSi, item.styleCode, item.color].filter(Boolean).join(' '), barcode: item.barcode, image: item.image, localMarket: true}] : []);
   const matches = matchingCatalogPhotos([...bundledCatalogPhotos, ...ownPhotos, ...remote.filter(photo => !photo.related)], query, barcode);
   const related = remote.filter(photo => photo.related);
-  const relatedQuery = relatedPhotoQuery(query);
-  const smallPacks = !matches.length && relatedQuery !== query
-    ? matchingCatalogPhotos(remote.filter(photo => photo.retailer), relatedQuery, '') : [];
-  const hasRelated = related.length > 0 || smallPacks.length > 0;
   const seen = new Set<string>();
-  const results = [...matches, ...related, ...smallPacks].filter(photo => {
+  const results = [...matches, ...related].filter(photo => {
     if (seen.has(photo.image)) return false;
     seen.add(photo.image);
     return true;
@@ -62,15 +58,14 @@ export default function ProductPhotoCatalogue({name, query, barcode, remote, loa
     </div>
     <div className="photo-catalogue-search">
       <input type="search" className="input" aria-label={tr("Search product photos")} value={name} maxLength={120}
-        placeholder={tr("Product name, brand or pack size")}
+        placeholder={tr("Product name, brand or size")}
         onChange={event => onSearch(event.target.value)} onKeyDown={event => {
           if (event.key === 'Enter') {event.preventDefault(); event.stopPropagation();}
         }}/>
       {online && query.length >= 2 && <a className="button button-ghost" href={googlePhotoSearchUrl(query)}
         target="_blank" rel="noreferrer"><ExternalLink size={14}/> {tr('Google Images')}</a>}
     </div>
-    {hasRelated && <p className="photo-catalogue-help">{relatedQuery !== query
-      ? tr("Related pack sizes") : tr("Related images. Check the product before selecting.")}</p>}
+    {related.length > 0 && <p className="photo-catalogue-help">{tr("Related images. Check the product before selecting.")}</p>}
     {results.length > 0 && <ul className="photo-catalogue-grid">
       {results.map(photo => {
         const retailer = photo.retailer && retailerProductUrl(photo.retailer.productUrl);

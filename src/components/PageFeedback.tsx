@@ -3,8 +3,11 @@ import {lightweightMotion, reducedMotion} from '../lib/navigation-feedback';
 
 export function PageLoading({label}: {label: string}) {
   return <div className="workspace-loading" role="status" aria-busy="true">
-    <span>{label}</span>
-    <span className="workspace-loading-scene" aria-hidden="true"><i /><i /><i /></span>
+    <div className="workspace-loading-caption">
+      <span className="workspace-loading-scene" aria-hidden="true"><i /><i /><i /></span>
+      <span>{label}</span>
+    </div>
+    <div className="workspace-loading-preview" aria-hidden="true"><i /><i /><i /><i /></div>
   </div>;
 }
 
@@ -12,8 +15,8 @@ type Reveal = 'rise' | 'settle' | 'fade';
 const pageDetails: Record<string, {selector: string; reveal: Reveal}> = {
   pos: {selector: '.register-controls, .catalog-tools, .catalog-title', reveal: 'rise'},
   orders: {selector: '.operation-stat', reveal: 'rise'},
-  'sales-history': {selector: '.operations-toolbar, .order-card', reveal: 'fade'},
-  'held-bills': {selector: '.operations-toolbar, .held-bills-grid .order-card', reveal: 'settle'},
+  'sales-history': {selector: '.operations-toolbar', reveal: 'fade'},
+  'held-bills': {selector: '.operations-toolbar', reveal: 'settle'},
   products: {selector: '.product-summary-card, .products-toolbar', reveal: 'settle'},
   overview: {selector: '.management-stats > *', reveal: 'rise'},
   tables: {selector: '.floor-table', reveal: 'settle'},
@@ -31,8 +34,8 @@ const pageDetails: Record<string, {selector: string; reveal: Reveal}> = {
 };
 
 const detailFrames: Record<Reveal, Keyframe[]> = {
-  rise: [{opacity: .36, translate: '0 14px'}, {opacity: 1, translate: '0 0'}],
-  settle: [{opacity: .42, scale: .965}, {opacity: 1, scale: 1}],
+  rise: [{opacity: .45, translate: '0 17px'}, {opacity: 1, translate: '0 0'}],
+  settle: [{opacity: .40, translate: '0 8px', scale: .97}, {opacity: 1, translate: '0 0', scale: 1}],
   fade: [{opacity: .2}, {opacity: 1}],
 };
 
@@ -42,23 +45,29 @@ const pageScenes: Record<string, Scene> = {
   pos: {
     selector: '.menu-grid > .product-card',
     frames: [
-      {opacity: .35, transform: 'perspective(720px) translateY(28px) rotateX(9deg) scale(.975)'},
-      {opacity: 1, transform: 'none'},
+      {opacity: .45, translate: '0 32px', transform: 'perspective(600px) rotateX(13deg) scale(.975)'},
+      {opacity: 1, translate: '0 0', transform: 'perspective(600px) rotateX(0deg) scale(1)'},
     ],
-    compact: 4, wide: 8, duration: 300,
+    compact: 4, wide: 8, duration: 340,
   },
   orders: {
     selector: '.orders-grid > .order-card',
-    frames: [{opacity: .32, translate: '-23px 8px'}, {opacity: 1, translate: '0 0'}],
-    compact: 3, wide: 6, duration: 310,
+    frames: [{opacity: .42, translate: '-32px 3px'}, {opacity: 1, translate: '0 0'}],
+    compact: 3, wide: 6, duration: 320,
   },
   'held-bills': {
     selector: '.held-bills-grid > .order-card',
     frames: [
-      {opacity: .35, transform: 'perspective(650px) translateY(17px) rotateX(-8deg) scale(.95)'},
-      {opacity: 1, transform: 'none'},
+      {opacity: .42, translate: '0 15px', scale: .945},
+      {opacity: 1, translate: '0 0', scale: 1.012, offset: .79},
+      {opacity: 1, translate: '0 0', scale: 1},
     ],
     compact: 3, wide: 6, duration: 310,
+  },
+  'sales-history': {
+    selector: '.order-card, .table-wrap',
+    frames: [{opacity: .45, translate: '12px 0'}, {opacity: 1, translate: '0 0'}],
+    compact: 2, wide: 4, duration: 275,
   },
   overview: {
     selector: '.management-overview-grid .overview-graph-series',
@@ -86,7 +95,7 @@ export function PageReveal({page}: {page: string}) {
       .slice(0, compact ? 2 : 3);
     const options = {
       duration: compact ? 250 : 290,
-      easing: 'cubic-bezier(.24, .68, .34, 1)',
+      easing: 'cubic-bezier(.20, .75, .31, 1)',
       fill: 'backwards',
     } satisfies KeyframeAnimationOptions;
     // Limit composited elements to the heading and a few small sections.
@@ -109,8 +118,8 @@ export function PageReveal({page}: {page: string}) {
       const revealScene = (element: Element, index: number) => {
         animations.push(element.animate?.(scene.frames, {
           ...options,
-          duration: scene.duration - (compact && page !== 'overview' ? 30 : 0),
-          delay: Math.min(92, index * (compact ? 22 : 17)),
+          duration: scene.duration - (compact && page !== 'overview' ? 50 : 0),
+          delay: Math.min(138, index * (compact ? 27 : 23)),
         }));
       };
       elements.filter(element => near.has(element)).forEach(revealScene);

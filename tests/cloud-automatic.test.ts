@@ -70,7 +70,7 @@ test('four new devices automatically open one cloud business without connection 
     const sources=await Promise.all(clients.map((client,index)=>openAutomaticCloudWorkspace({db:databases[index],fetch:client.request})));
     assert.deepEqual(sources,['main-store','main-store','main-store','main-store']);
     const [source]=await f.store.list();assert.equal((await f.store.list()).length,1);assert.equal(source.shared,true);assert.equal(source.ready,true);
-    const data=(await f.store.get(source.sourceId))!;assert.equal(data.records[recordKey('settings','settings')].value.businessName,'සළුව Fashon');
+    const data=(await f.store.get(source.sourceId))!;assert.equal(data.records[recordKey('settings','settings')].value.businessName,'සළුව_Fashon');
     for(const db of databases){assert.equal(await db.records.count(),0);assert.equal(await db.credentials.count(),0);}
   }finally{await Promise.all(databases.map(db=>db.delete()));}
 });

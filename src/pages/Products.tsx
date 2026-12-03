@@ -28,7 +28,7 @@ import type { Category, MenuItem } from "../../shared/types";
 import { usePOS } from "../lib/context";
 import { commandId, money, number } from "../lib/format";
 import { useBackLayer } from "../lib/navigation";
-import { isWritableProductImageReference } from "../../shared/media";
+import {DEFAULT_PRODUCT_IMAGE, isWritableProductImageReference } from "../../shared/media";
 import { productStockState } from "../../shared/stock";
 import PhotoPicker, {type PhotoPickerHandle} from "../components/PhotoPicker";
 import ProductPhoto from "../components/ProductPhoto";
@@ -218,7 +218,7 @@ export function CategoryDialog({
               required
               minLength={2}
               maxLength={80}
-              placeholder={tr("e.g. Fresh juices")}
+              placeholder={tr("e.g. Linen shirts")}
               autoComplete="off"
             />
           </Field>
@@ -283,9 +283,6 @@ export function ProductDialog({
   const [stockMode, setStockMode] = useState<MenuItem["stockMode"]>(
     product?.stockMode || "prepared",
   );
-  const [stockType, setStockType] = useState<"prepared" | "resale">(
-    "resale",
-  );
   const [quantity, setQuantity] = useState(String(linkedStock?.quantity ?? 0));
   const openingQuantity = useRef(linkedStock?.quantity ?? 0);
   const [quantityEdited, setQuantityEdited] = useState(false);
@@ -326,11 +323,11 @@ export function ProductDialog({
       price: cents("price"),
       ...(!item || enteredCost !== null || stockMode !== product?.stockMode ? {cost: previewCost} : {}),
       wholesalePrice:cents("wholesalePrice"),
-      ...(!item || image !== item.image ? {image: image.trim() || "/images/grocery/default.jpg"} : {}),
+      ...(!item || image !== item.image ? {image: image.trim() || DEFAULT_PRODUCT_IMAGE} : {}),
       available: fields.get("enabled") === "on",
       stockMode,
       saleUnit:stockUnit,
-      preparationMinutes: Number(fields.get("preparationMinutes") || 0),
+      ...(!item ? {preparationMinutes: 0} : {}),
       barcode: text("barcode"),
       sku: text("sku").toUpperCase(),
       styleCode: text("styleCode"),
@@ -385,7 +382,7 @@ export function ProductDialog({
             branchId,
             name: saleProductName(result.item, "en", 120),
             nameSi: saleProductName(result.item, "si", 160),
-            category: stockType,
+            category: "resale",
             unit: stockUnit,
             expiryDate,
             quantity: requested,
@@ -417,7 +414,7 @@ export function ProductDialog({
     <>
       <Dialog
         title={item ? tr("Edit product") : tr("Add product")}
-        subtitle={tr("Menu details apply across branches. Stock quantities apply to the selected branch.")}
+        subtitle={tr("Product details are shared across branches. Stock counts are branch-specific.")}
         onClose={onClose}
         busy={busy || photoBusy}
         dismissOnBackdrop={!item}
@@ -432,7 +429,7 @@ export function ProductDialog({
                 minLength={2}
                 maxLength={120}
                 defaultValue={product?.name || ""}
-                placeholder={tr("e.g. Chicken fried rice")}
+                placeholder={tr("e.g. Linen Resort Shirt")}
               />
             </Field>
             <Field label={tr("Category")}>
@@ -471,6 +468,7 @@ export function ProductDialog({
               >
                 <option value="prepared">{tr("Track product quantity")}</option>
                 <option value="untracked">{tr("No stock tracking")}</option>
+                {product?.stockMode === "recipe" && <option value="recipe">{tr("Existing stock configuration")}</option>}
               </select>
             </Field>
             <Field label={tr("Selling price (LKR)")}>
@@ -486,7 +484,7 @@ export function ProductDialog({
                 placeholder="0.00"
               />
             </Field>
-            <Field label={tr("Wholesale price (LKR)")}><input className="input" name="wholesalePrice" type="number" min="0.01" step="0.01" defaultValue={product?.wholesalePrice?String(product.wholesalePrice/100):''} placeholder={tr("Use retail price")}/><small>{tr("Optional trade price per sale unit. Leave blank to use retail.")}</small></Field>
+            <Field label={tr("Wholesale price (LKR)")}><input className="input" name="wholesalePrice" type="number" min="0.01" step="0.01" defaultValue={product?.wholesalePrice?String(product.wholesalePrice/100):''} placeholder={tr("Use retail price")}/><small>{tr("Leave blank to use the retail price.")}</small></Field>
             <Field label={tr("Cost per unit (LKR)")}>
               <input
                 className="input"
@@ -502,7 +500,7 @@ export function ProductDialog({
             <div className="product-profit-preview product-field-full" aria-label={tr("Product profit preview")}>
               <span>{tr("Gross profit per unit")} <strong>{money(previewPrice - previewCost)}</strong></span>
               <span>{tr("Gross margin")} <strong>{previewPrice > 0 ? `${((previewPrice - previewCost) / previewPrice * 100).toFixed(1)}%` : '—'}</strong></span>
-              <small>{stockMode === 'recipe' ? 'Use the recipe editor to calculate ingredient cost per portion. This preview uses the entered unit cost.' : tr("Before discounts, tax and operating expenses. Sales retain their cost when confirmed.")}</small>
+              <small>{tr("Retail price minus unit cost, before discounts and tax.")}</small>
             </div>
             <Field label={tr("Barcode (optional)")}>
               <div className="product-barcode-field">
@@ -529,7 +527,7 @@ export function ProductDialog({
             </Field>
             <Field label={tr("Style code (optional)")}>
               <input className="input" name="styleCode" maxLength={apparelFieldLengths.styleCode} defaultValue={product?.styleCode || ""} placeholder="e.g. OXF-01" autoComplete="off" />
-              <small>{tr("Use the same style code for different sizes and colors of one design.")}</small>
+              <small>{tr("Use one style code for all variants of a design.")}</small>
             </Field>
             <Field label={tr("Brand (optional)")}>
               <input className="input" name="brand" maxLength={apparelFieldLengths.brand} defaultValue={product?.brand || ""} autoComplete="off" />
@@ -540,8 +538,8 @@ export function ProductDialog({
             <Field label={tr("Color (optional)")}>
               <input className="input" name="color" maxLength={apparelFieldLengths.color} defaultValue={product?.color || ""} placeholder="e.g. Navy" autoComplete="off" />
             </Field>
-            <p className="product-variant-note product-field-full">{tr("Add a separate product with its own SKU or barcode for each size and color. Each product has its own price and stock.")}</p>
-            <Field label={tr("Sale unit")}><select className="select" aria-label={tr("Sale unit")} value={stockUnit} disabled={Boolean(linkedStock)} onChange={event=>setStockUnit(event.target.value)}>{saleUnits.map(unit=><option key={unit} value={unit}>{unit}</option>)}</select><small>{tr("Prices and stock use this same unit. Weighed items accept three decimal places.")}</small></Field>
+            <p className="product-variant-note product-field-full">{tr("Give each size and color combination its own SKU or barcode.")}</p>
+            <Field label={tr("Sale unit")}><select className="select" aria-label={tr("Sale unit")} value={stockUnit} disabled={Boolean(linkedStock)} onChange={event=>setStockUnit(event.target.value)}>{[...new Set([stockUnit, ...saleUnits])].map(unit => <option key={unit} value={unit}>{unit === "pcs" ? tr("Pieces (pcs)") : unit}</option>)}</select></Field>
             <Field label={tr("Low stock alert at")}>
               <input
                 className="input"
@@ -557,13 +555,14 @@ export function ProductDialog({
                 }
                 placeholder="5"
               />
-              <small className="product-field-help">{tr("Alert at this quantity or below. Leave blank to use 5 units.")}</small>
+              <small className="product-field-help">{tr("Leave blank to use 5 units.")}</small>
             </Field>
             <PhotoPicker ref={photoPicker} value={image} onChange={setImage} onBusyChange={setPhotoBusy} disabled={busy} suggestAutomatically={!item} />
             <Field label={tr("Description (optional)")} full>
               <textarea
                 className="input"
                 name="description"
+                placeholder={tr("e.g. Lightweight linen, relaxed fit")}
                 maxLength={500}
                 rows={2}
                 defaultValue={product?.description || ""}
@@ -575,7 +574,7 @@ export function ProductDialog({
                 name="enabled"
                 defaultChecked={product?.enabled !== false}
               />
-              <span>{tr("Available on the menu")}</span>
+              <span>{tr("Available at checkout")}</span>
             </label>
           </div>
           {stockMode === "prepared" && (
@@ -597,7 +596,7 @@ export function ProductDialog({
               </label>
               {manageStock && (
                 <div className="form-grid">
-                  <Field label={tr("Best-before date")}><input className="input" type="date" aria-label={tr("Best-before date")} value={expiryDate} onChange={event=>setExpiryDate(event.target.value)}/><small>{tr("Optional date for the current stock. Manage separate batches outside this field.")}</small></Field>
+                  {linkedStock?.expiryDate && <Field label={tr("Stock expiry date")}><input className="input" type="date" aria-label={tr("Stock expiry date")} value={expiryDate} onChange={event=>setExpiryDate(event.target.value)} /></Field>}
                   <Field
                     label={
                       linkedStock
@@ -611,7 +610,7 @@ export function ProductDialog({
                       type="number"
                       min="0"
                       max="100000"
-                      step="0.001"
+                      step={["pcs", "pack", "box"].includes(stockUnit) && (!linkedStock || Number.isInteger(linkedStock.quantity)) ? "1" : "0.001"}
                       required
                       value={quantity}
                       onChange={(event) => {
@@ -621,21 +620,13 @@ export function ProductDialog({
                     />
                     {linkedStock && (
                       <small>{tr("Current recorded stock:")} {number(linkedStock.quantity)}{" "}
-                        {linkedStock.unit}. The difference is recorded as an
-                        audited adjustment.
+                        {linkedStock.unit}. {tr("Changes are recorded in stock history.")}
                       </small>
                     )}
                   </Field>
                 </div>
               )}
             </section>
-          )}
-          {stockMode === "recipe" && (
-            <p className="product-help">
-              <ShieldCheck size={15} />
-              Configure the recipe in Production after saving. Ingredients are
-              deducted when the order is confirmed.
-            </p>
           )}
           {error && (
             <div className="error-message product-form-error" role="alert">

@@ -4,6 +4,7 @@ import {photoCatalogs, photoBarcode, type CatalogPhotoCredit} from './product-ph
 export const MAX_MEDIA_BYTES = 700_000;
 export const MAX_MEDIA_DIMENSION = 4096;
 export const MAX_PRODUCT_IMAGE_REFERENCE_LENGTH = 4096;
+export const DEFAULT_PRODUCT_IMAGE = '/images/fashion/no-photo.svg';
 
 export const isLegacyInlineProductPhoto = (value: string) => /^data:image\/(?:jpeg|png|webp);base64,/i.test(value);
 export type ProductImageMime = 'image/jpeg' | 'image/png' | 'image/webp';

@@ -33,32 +33,19 @@ export interface CatalogPhoto {
 
 export const photoBarcode = (value: string) => /^\d{8,14}$/.test(value.trim()) ? value.trim() : '';
 
-const grocerySpellings: Record<string, string> = {
-  choclat: 'chocolate', choclate: 'chocolate', chocolte: 'chocolate', chocalate: 'chocolate',
-  biscut: 'biscuit', biscuts: 'biscuit', biskut: 'biscuit', biscuites: 'biscuit', biscit: 'biscuit',
-  suger: 'sugar', suagr: 'sugar', shampu: 'shampoo', shampo: 'shampoo', toothpast: 'toothpaste',
-  nodles: 'noodle', noodls: 'noodle', detegent: 'detergent', deteregent: 'detergent', batery: 'battery', brom: 'broom',
+const clothingWords: Record<string, string> = {
+  tshirt: 'tee', tshirts: 'tee', tees: 'tee', shirts: 'shirt', polos: 'polo',
+  dresses: 'dress', sarees: 'saree', sari: 'saree', saris: 'saree',
+  jeans: 'denim', trousers: 'trouser', pants: 'trouser', kurtas: 'kurta',
+  scarves: 'scarf', belts: 'belt', bags: 'bag', skirts: 'skirt', jackets: 'jacket',
 };
 
-const groceryPlurals: Record<string, string> = {
-  biscuits: 'biscuit', cookies: 'cookie', batteries: 'battery', noodles: 'noodle',
-  lentils: 'lentil', soaps: 'soap', chips: 'chip', eggs: 'egg', brushes: 'brush',
-  tomatoes: 'tomato', potatoes: 'potato', onions: 'onion', packets: 'packet',
-};
-
-// Expand common Sinhala search terms for catalogues with mostly English listings.
 const sinhalaPhotoTerms: Record<string, string> = {
-  'පාන් පිටි': 'wheat flour', 'පාන්පිටි': 'wheat flour', 'තිරිඟු පිටි': 'wheat flour', 'තිරිඟුපිටි': 'wheat flour',
-  'කිරි පිටි': 'milk powder', 'කිරිපිටි': 'milk powder', 'පොල් තෙල්': 'coconut oil', 'පොල්තෙල්': 'coconut oil',
-  'දත් බෙහෙත්': 'toothpaste', 'දත්බෙහෙත්': 'toothpaste', 'ක්ලෝගාඩ්': 'clogard', 'ක්ලෝගාර්ඩ්': 'clogard',
-  'බිත්තර': 'eggs', 'බිත්තරයක්': 'eggs', 'පිටි': 'flour', 'පාන්': 'bread', 'කිරි': 'milk',
-  'හාල්': 'rice', 'සහල්': 'rice', 'සීනි': 'sugar', 'පරිප්පු': 'lentils', 'අල': 'potatoes', 'අර්තාපල්': 'potatoes',
-  'ලූනු': 'onion', 'ළූණු': 'onion', 'ළූනු': 'onion', 'ලූණු': 'onion', 'ලුණු': 'salt',
-  'තක්කාලි': 'tomato', 'පොල්': 'coconut', 'තෙල්': 'oil', 'බිස්කට්': 'biscuits', 'චොකලට්': 'chocolate',
-  'මිරිස්': 'chilli', 'මිරිස් කුඩු': 'chilli powder', 'කහ කුඩු': 'turmeric powder', 'සබන්': 'soap',
-  'තේ': 'tea', 'කෝපි': 'coffee', 'වතුර': 'water', 'කඩල': 'chickpeas', 'ෂැම්පු': 'shampoo',
-  'බැටරි': 'battery', 'කොස්ස': 'broom', 'පැකට්': 'pack', 'ග්‍රෑම්': 'g', 'ග්රෑම්': 'g', 'කිලෝ': 'kg',
-  'මිලිලීටර්': 'ml', 'ලීටර්': 'l', 'මිනි': 'mini',
+  'ලිනන්': 'linen', 'කමිසය': 'shirt', 'කමිස': 'shirt', 'ෂර්ට්': 'shirt',
+  'ටී ෂර්ට්': 'tee', 'ටීෂර්ට්': 'tee', 'පෝලෝ': 'polo',
+  'ගවුම': 'dress', 'ගවුම්': 'dress', 'සාරිය': 'saree', 'සාරි': 'saree',
+  'කලිසම': 'trouser', 'කලිසම්': 'trouser', 'ඩෙනිම්': 'denim',
+  'කුර්තා': 'kurta', 'බෑග්': 'bag', 'බෑගය': 'bag', 'ස්කාෆ්': 'scarf', 'බෙල්ට්': 'belt',
 };
 const sinhalaPhotoPattern = new RegExp(
   '(?<!\\S)(' + Object.keys(sinhalaPhotoTerms).sort((a, b) => b.length - a.length).join('|') + ')(?!\\S)', 'gu',
@@ -66,15 +53,17 @@ const sinhalaPhotoPattern = new RegExp(
 
 export function photoQuery(value: string) {
   return value.normalize('NFKC').toLowerCase().replace(/[\u200c\u200d]/gu, '')
-    .replace(/sun[\s-]+light|\u0dc3\u0db1\u0dca\s*\u0dbd\u0dba\u0dd2\u0da7\u0dca/gu, 'sunlight')
-    .replace(/\u0dc3\u0db6\u0db1\u0dca\s*\u0d9a\u0dd4\u0da9\u0dd4|soap\s+powder|wash\s+powder|laundry\s+detergent/gu, 'washing powder')
-    .replace(/\u0dc3\u0db6\u0db1\u0dca/gu, 'soap')
-    .replace(/[^\p{L}\p{N}\p{M}.]+/gu, ' ')
-    .replace(/\.(?!\d)|(?<!\d)\./g, ' ')
+    .replace(/\bt[\s-]+shirts?\b/gi, 'tee')
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
     .trim().replace(/\s+/g, ' ')
     .replace(sinhalaPhotoPattern, word => sinhalaPhotoTerms[word])
-    .replace(/(\d)\s+(kg|g|ml|l)\b/g, '$1$2')
-    .split(' ').map(word => Object.hasOwn(grocerySpellings, word) ? grocerySpellings[word] : word).join(' ');
+    .split(' ').map(word => Object.hasOwn(clothingWords, word) ? clothingWords[word] : word).join(' ');
+}
+
+const apparelWords = /\b(?:shirt|tee|polo|dress|skirt|gown|blouse|denim|jacket|coat|trouser|saree|kurta|scarf|shawl|belt|tote|handbag|backpack|clothing|apparel|cardigan|sweater|hoodie|leggings|shorts|jumpsuit|waistcoat|kimono|sarong|socks|shoe|shoes|sandals|sneakers)\b/i;
+
+export function isApparelPhotoDescription(value: string) {
+  return apparelWords.test(photoQuery(value));
 }
 
 export function googlePhotoSearchUrl(name: string) {
@@ -83,24 +72,22 @@ export function googlePhotoSearchUrl(name: string) {
 }
 
 export const bundledCatalogPhotos: CatalogPhoto[] = [
-  {name: 'Fresh eggs', keywords: 'chicken egg', image: '/images/grocery/eggs.jpg'},
-  {name: 'SPAR Wheat Flour', brand: 'SPAR', size: '1 kg', keywords: 'bread flour', image: '/images/grocery/flour.jpg', localMarket: true},
-  {name: 'White sugar', image: '/images/grocery/sugar.jpg'},
-  {name: 'Samba rice', image: '/images/grocery/rice.jpg'},
-  {name: 'Red lentils', keywords: 'dhal dal', image: '/images/grocery/lentils.jpg'},
-  {name: 'Potatoes', image: '/images/grocery/potato.jpg'},
-  {name: 'Red onion', image: '/images/grocery/onion.jpg'},
-  {name: 'Sunlight Lemon Laundry Soap', brand: 'Sunlight', size: 'Bar', keywords: 'soap bar laundry washing', image: '/images/grocery/soap.jpg', localMarket: true},
-  {name: 'Surf Excel Washing Powder Aloe Vera', brand: 'Surf Excel', size: '500 g', keywords: 'laundry detergent soap powder', image: '/images/grocery/detergent.jpg', localMarket: true},
-  {name: 'Maliban Custard Cream Biscuits', brand: 'Maliban', size: '200 g', keywords: 'cream biscuit biscuits cookies', image: '/images/grocery/biscuits.jpg', localMarket: true},
-  {name: 'Rancrisp Potato Chips Lightly Sea Salted', brand: 'Rancrisp', keywords: 'crisps chips salt', image: '/images/grocery/chips.jpg', localMarket: true},
-  {name: 'Signal Strong Teeth Toothpaste', brand: 'Signal', image: '/images/grocery/toothpaste.jpg', localMarket: true},
-  {name: 'Sunsilk Soft & Smooth Shampoo', brand: 'Sunsilk', size: '180 ml', image: '/images/grocery/shampoo.jpg', localMarket: true},
+  {name: 'Linen Resort Shirt', keywords: 'linen mens button shirt', image: '/images/fashion/linen-shirt.jpg'},
+  {name: 'Cotton Everyday Tee', keywords: 'cotton t-shirt unisex basic', image: '/images/fashion/tee.jpg'},
+  {name: 'Textured Polo', keywords: 'polo shirt', image: '/images/fashion/polo.jpg'},
+  {name: 'Studio Midi Dress', keywords: 'womens casual occasion dress', image: '/images/fashion/dress.jpg'},
+  {name: 'Classic Straight Denim', keywords: 'denim jeans straight leg', image: '/images/fashion/denim.jpg'},
+  {name: 'Tailored Wide-Leg Trouser', keywords: 'wide leg trouser pants', image: '/images/fashion/trousers.jpg'},
+  {name: 'Woven Occasion Saree', keywords: 'saree sari occasion wear', image: '/images/fashion/saree.jpg'},
+  {name: 'Classic Cotton Kurta', keywords: 'kurta cotton ethnic wear', image: '/images/fashion/kurta.jpg'},
+  {name: 'Kids Cotton Set', keywords: 'kids children garment cotton outfit set', image: '/images/fashion/kids-set.jpg'},
+  {name: 'Structured Everyday Tote', keywords: 'tote bag handbag', image: '/images/fashion/bag.jpg'},
+  {name: 'Soft Woven Scarf', keywords: 'scarf shawl wrap', image: '/images/fashion/scarf.jpg'},
+  {name: 'Classic Buckle Belt', keywords: 'belt buckle', image: '/images/fashion/belt.jpg'},
 ];
 
 function photoWords(text: string) {
-  return photoQuery(text).split(' ').filter(Boolean)
-    .map(word => Object.hasOwn(groceryPlurals, word) ? groceryPlurals[word] : word);
+  return photoQuery(text).split(' ').filter(Boolean);
 }
 
 function closeSpelling(a: string, b: string) {
@@ -124,7 +111,7 @@ export function matchingCatalogPhotos(photos: CatalogPhoto[], query: string, bar
     const unmatched = terms.filter(term => !words.has(term));
     if (!exact && (!terms.length || unmatched.some(term =>
       !allowCloseSpelling || !haystack.some(word => closeSpelling(term, word))))) return [];
-    const name = photoWords(photo.name).filter(word => !/^\d+(?:\.\d+)?(?:g|kg|ml|l)$/.test(word));
+    const name = photoWords(photo.name);
     const topicMatch = name.join(' ') === terms.join(' ') ? 32
       : name.slice(0, terms.length).join(' ') === terms.join(' ') ? 6 : 0;
     const preferred = topicMatch + (photo.localMarket ? 12 : 0) + (photo.retailer ? 7 : 0) + (photo.credit ? 0 : 2);
@@ -178,8 +165,4 @@ export function isOnlineCatalogPhoto(photo: CatalogPhoto) {
   return Boolean((photo.credit && catalogImageUrl(photo.image, photo.credit.catalog)) ||
     (photo.retailer && retailerPhotoUrl(photo.image) && retailerProductUrl(photo.retailer.productUrl)) ||
     (Number.isSafeInteger(photo.commonsPageId) && Number(photo.commonsPageId) > 0 && commonsPhotoUrl(photo.image)));
-}
-
-export function relatedPhotoQuery(value: string) {
-  return photoQuery(value).replace(/\b(mini|small)\b/g, '').trim();
 }

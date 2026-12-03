@@ -91,7 +91,7 @@ export function AppInstallSettings() {
     <Smartphone size={20} />
     <div>
       <strong>{isAppInstalled ? tr("App installed") : tr("Install on this device")}</strong>
-      <p>{isAppInstalled ? tr("Open සළුව Fashon from your Home Screen or app list.") : tr("Add සළුව Fashon to your Home Screen or app list.")}</p>
+      <p>{isAppInstalled ? tr("Open සළුව_Fashon from your Home Screen or app list.") : tr("Add සළුව_Fashon to your Home Screen or app list.")}</p>
     </div>
     {isAppInstalled ? <Check size={18} className="storage-positive" /> : <InstallAppButton />}
   </div>;

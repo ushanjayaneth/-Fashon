@@ -11,7 +11,16 @@ async function setup(page: Page) {
   await dialog.getByLabel('Confirm owner PIN', {exact: true}).fill('98765432');
   await dialog.getByRole('checkbox').check();
   await dialog.getByRole('button', {name: 'Create device workspace', exact: true}).click();
-  await expect(page.locator('.product-card')).toHaveCount(18);
+  await expect(page.locator('.product-card')).toHaveCount(16);
+  await page.getByRole('button', {name: 'Add product', exact: true}).click();
+  const product = page.getByRole('dialog', {name: 'Add product', exact: true});
+  await product.getByLabel('Product name', {exact: true}).fill('Fabric remnants');
+  await product.getByLabel('Selling price (LKR)', {exact: true}).fill('300');
+  await product.getByLabel(/^Wholesale price/).fill('282');
+  await product.getByLabel('Sale unit', {exact: true}).selectOption('kg');
+  await product.getByLabel('Opening stock quantity', {exact: true}).fill('48');
+  await product.getByRole('button', {name: 'Add product', exact: true}).click();
+  await expect(product).toHaveCount(0);
 }
 
 async function records(page: Page, kind: string): Promise<any[]> {
@@ -42,7 +51,7 @@ async function payCash(page: Page) {
 
 test('grams and kilograms quote correctly and save the same canonical stock quantity', async ({page}) => {
   await setup(page);
-  await page.getByRole('button', {name: 'Add White sugar', exact: true}).click();
+  await page.getByRole('button', {name: 'Add Fabric remnants', exact: true}).click();
   const quantity = page.getByRole('dialog', {name: 'Item quantity', exact: true});
   await quantity.getByLabel('Unit', {exact: true}).selectOption('g');
   await quantity.getByLabel('Weight', {exact: true}).fill('100');
@@ -50,7 +59,7 @@ test('grams and kilograms quote correctly and save the same canonical stock quan
   await expect(quantity.getByLabel('Calculated total')).toHaveText('Rs. 30.00');
   await quantity.getByRole('button', {name: 'Apply', exact: true}).click();
   await expect(page.locator('.order-total')).toContainText('30.00');
-  await page.getByRole('button', {name: 'Enter quantity for White sugar', exact: true}).click();
+  await page.getByRole('button', {name: 'Enter quantity for Fabric remnants', exact: true}).click();
   await quantity.getByLabel('Unit', {exact: true}).selectOption('g');
   await quantity.getByLabel('Weight', {exact: true}).fill('100.5');
   await quantity.getByRole('button', {name: 'Apply', exact: true}).click();
@@ -67,12 +76,12 @@ test('grams and kilograms quote correctly and save the same canonical stock quan
   expect(orders[0].lines[0].quantity).toBe(.5);
   expect(orders[0].lines[0].saleUnit).toBe('kg');
   expect(orders[0].total).toBe(15000);
-  expect((await records(page, 'inventory')).find(row => row.menuItemId === 'm2').quantity).toBe(47.5);
+  expect((await records(page, 'inventory')).find(row => row.name === 'Fabric remnants').quantity).toBe(47.5);
 });
 
 test('amount entry displays rounding and uses the selected wholesale price on the saved bill', async ({page}) => {
   await setup(page);
-  await page.getByRole('button', {name: 'Add White sugar', exact: true}).click();
+  await page.getByRole('button', {name: 'Add Fabric remnants', exact: true}).click();
   const quantity = page.getByRole('dialog', {name: 'Item quantity', exact: true});
   await quantity.getByRole('tab', {name: 'Amount', exact: true}).click();
   await quantity.getByLabel('Amount (LKR)', {exact: true}).fill('100');
@@ -81,7 +90,7 @@ test('amount entry displays rounding and uses the selected wholesale price on th
   await expect(quantity).toContainText('Rs. 0.10 below the entered amount');
   await quantity.getByRole('button', {name: 'Apply', exact: true}).click();
   await page.getByRole('group', {name: 'Selling price mode'}).getByRole('button', {name: /Wholesale/}).click();
-  await page.getByRole('button', {name: 'Enter quantity for White sugar', exact: true}).click();
+  await page.getByRole('button', {name: 'Enter quantity for Fabric remnants', exact: true}).click();
   await quantity.getByRole('tab', {name: 'Amount', exact: true}).click();
   await quantity.getByLabel('Amount (LKR)', {exact: true}).fill('141');
   await expect(quantity.getByLabel('Calculated quantity')).toHaveText('0.5 kg');
@@ -102,15 +111,15 @@ test('a phone sells 100 grams offline using touch keys and retains stock after r
   if (!await page.evaluate(() => Boolean(navigator.serviceWorker.controller))) await page.reload();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await context.setOffline(true);
-  const photoSources = await page.locator('.product-card img').evaluateAll(images => images.map(image => image.getAttribute('src')!));
-  expect(photoSources).toHaveLength(18);
+  const photoSources = await page.locator('.product-card img').evaluateAll(images => images.map(image => image.getAttribute('src')!).filter(source => source.startsWith('/images/fashion/') && source.endsWith('.jpg')));
+  expect(photoSources).toHaveLength(16);
   expect(photoSources.every(source => source.endsWith('.jpg'))).toBe(true);
   const photosCached = await page.evaluate(async sources => Promise.all(sources.map(async source => {
     const response = await fetch(source, {cache: 'reload'});
     return response.ok && (await response.arrayBuffer()).byteLength > 0;
   })), photoSources);
   expect(photosCached.every(Boolean)).toBe(true);
-  await page.getByRole('button', {name: 'Add White sugar', exact: true}).click();
+  await page.getByRole('button', {name: 'Add Fabric remnants', exact: true}).click();
   const quantity = page.getByRole('dialog', {name: 'Item quantity', exact: true});
   await quantity.getByLabel('Unit', {exact: true}).selectOption('g');
   await quantity.getByRole('button', {name: 'Clear', exact: true}).click();
@@ -124,11 +133,11 @@ test('a phone sells 100 grams offline using touch keys and retains stock after r
   await receipt.getByRole('button', {name: 'Close', exact: true}).click();
   const reopened = await context.newPage();
   await reopened.goto('/?local=1');
-  await expect(reopened.locator('.product-card')).toHaveCount(18);
+  await expect(reopened.locator('.product-card')).toHaveCount(17);
   const orders = await records(reopened, 'order');
   expect(orders).toHaveLength(1);
   expect(orders[0].lines[0].quantity).toBe(.1);
   expect(orders[0].total).toBe(3000);
-  expect((await records(reopened, 'inventory')).find(row => row.menuItemId === 'm2').quantity).toBe(47.9);
+  expect((await records(reopened, 'inventory')).find(row => row.name === 'Fabric remnants').quantity).toBe(47.9);
   expect(await reopened.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });

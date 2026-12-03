@@ -1,134 +1,380 @@
-/* Saluwa's cream, rose and plum palette keeps operational controls readable. */
-:root[data-chandana-theme="light"] {
-  --bg: #f8f3ee;
-  --text: #2f2027;
-  --muted: #715861;
-  --panel: #fffdfa;
-  --panel-raised: #fff7f3;
-  --line: #e7d5d3;
-  --mint: #ae4d5d;
-  --register-inset: #f7eeea;
+:root[data-chandana-theme] {
+  --fashion-action: #075ecb;
+  --fashion-action-fill: linear-gradient(155deg, #1379e6, #0758c6);
+  --fashion-action-edge: #3794ee;
+  --register-accent: var(--fashion-action);
+  --register-ease: cubic-bezier(.2, .75, .3, 1);
+  background: var(--bg);
+  color: var(--text);
 }
-:root[data-chandana-theme="light"] .app {
-  background: #f8f3ee;
-  color: #2f2027;
-}
-:root[data-chandana-theme="light"] .sidebar,
-:root[data-chandana-theme="light"] .topbar,
-:root[data-chandana-theme="light"] .sidebar .user-card,
-:root[data-chandana-theme="light"] .sidebar .hub-status {
-  background: #fffaf5;
-  border-color: #e7d5d3;
-  color: #503740;
-}
+
 :root[data-chandana-theme="dark"] {
-  --bg: #171219;
-  --panel: #251c24;
-  --panel-raised: #2c2029;
-  --text: #fff3ef;
-  --muted: #ccb7c3;
-  --line: #523d4a;
-  --mint: #f4a99f;
+  color-scheme: dark;
+  --bg: #071020;
+  --panel: #0e1b33;
+  --panel-raised: #162741;
+  --line: #2b4265;
+  --muted: #afc1dc;
+  --text: #f2f7ff;
+  --mint: #81c8ff;
+  --danger: #ff9d9e;
+  --register-inset: #0a162b;
+  --register-outline: #4186d8;
+  --fashion-rail: #0a1529;
+  --fashion-tint: #10294d;
+  --fashion-strong: #acd8ff;
+  --fashion-success: #9aebd1;
+  --fashion-success-bg: #0d2a2e;
+  --fashion-warn: #ffcc80;
+  --fashion-image: #d7e0ec;
+  --fashion-shadow: 0 9px 22px #030b1d53;
 }
-:root[data-chandana-theme="dark"] .app {
-  color: #fff3ef;
-  background: #171219;
+
+:root[data-chandana-theme="light"] {
+  color-scheme: light;
+  --bg: #eef3fc;
+  --panel: #fff;
+  --panel-raised: #f4f7fd;
+  --line: #c8d6ee;
+  --muted: #445e81;
+  --text: #112342;
+  --mint: #075cae;
+  --danger: #ae2538;
+  --register-inset: #f5f8fe;
+  --register-outline: #739bcf;
+  --fashion-rail: #f8fbff;
+  --fashion-tint: #eaf3ff;
+  --fashion-strong: #0757a7;
+  --fashion-success: #07664f;
+  --fashion-success-bg: #eefaf6;
+  --fashion-warn: #925013;
+  --fashion-image: #e4ebf3;
+  --fashion-shadow: 0 8px 20px #16376814;
 }
-:root[data-chandana-theme="dark"] .sidebar,
-:root[data-chandana-theme="dark"] .topbar {
-  background: #211822;
-  border-color: #523d4a;
+
+:root[data-chandana-theme] .app {
+  background: var(--bg);
+  color: var(--text);
 }
-.sidebar .brand .brand-mark {
-  background: #241c24 url('/icons/app-icon-192.png') center / cover no-repeat;
+:root[data-chandana-theme] :is(.sidebar, .topbar) {
+  background: var(--fashion-rail);
+  border-color: var(--line);
+  backdrop-filter: none;
+  color: var(--text);
+}
+:root[data-chandana-theme] .sidebar .brand .brand-mark {
+  background: url('/icons/app-icon-192.png') center / cover no-repeat;
+  border: 1px solid var(--line);
+  border-radius: 12px;
   box-shadow: none;
   overflow: visible;
 }
 .sidebar .brand .brand-mark > svg:first-child { opacity: 0; }
-.sidebar .brand-name { font-size: 17px; }
-.brand-caption { letter-spacing: .13em; }
-.register-heading {
-  isolation: isolate;
-  min-height: 125px;
-  overflow: hidden;
-  border: 1px solid #86606e;
-  background: #331f2e;
-  color: #fff7f2;
+.sidebar .brand-name { color: var(--text); font-size: 17px; font-weight: 760; }
+.sidebar .brand-caption { color: var(--muted); letter-spacing: .12em; }
+:root[data-chandana-theme] .sidebar :is(.nav-label, .user-details small, .nav-item:not(.active)) {
+  color: var(--muted);
 }
-.register-heading::before {
+:root[data-chandana-theme] .sidebar .nav-item:not(.active):hover {
+  background: var(--fashion-tint);
+  color: var(--text);
+}
+:root[data-chandana-theme] .sidebar .nav-item.active {
+  background: var(--fashion-action-fill);
+  border-color: var(--fashion-action-edge);
+  box-shadow: 0 4px 12px #075ecb32;
+  color: #fff;
+}
+:root[data-chandana-theme] :is(.topbar-date, .topbar .branch-picker, .topbar .icon-button, .topbar .language-toggle,
+  .topbar .theme-control, .sidebar .user-card, .sidebar-footer .hub-status) {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+}
+:root[data-chandana-theme] .topbar :is(.breadcrumb, .cloud-dots) { color: var(--muted); }
+:root[data-chandana-theme] .topbar :is(.breadcrumb strong, .branch-picker select, .branch-picker svg) { color: var(--text); }
+:root[data-chandana-theme] .topbar-date > svg,
+:root[data-chandana-theme] .catalog-title h2 > svg { color: var(--mint); }
+:root[data-chandana-theme] .topbar .theme-control .icon-button[aria-pressed="true"] {
+  background: var(--fashion-action);
+  color: #fff;
+}
+
+:root[data-chandana-theme] .register-heading {
+  isolation: isolate;
+  min-height: 126px;
+  overflow: hidden;
+  border: 1px solid #2763a9;
+  border-radius: 16px;
+  background: #070e24;
+}
+:root[data-chandana-theme] .register-heading::before {
   inset: 0;
   background:
-    linear-gradient(90deg, #302033 8%, #302033ed 26%, #38233545 65%, #31202dbc 100%),
-    url('/images/fashion/editorial.jpg') 69% 50% / cover no-repeat;
+    linear-gradient(90deg, #08132e 7%, #0b1941 29%, #132d65b8 47%, #1b3b7c20 66%, #090f26 97%),
+    url('/images/fashion/studio-rail.jpg') 77% 45% / 74% auto no-repeat;
   opacity: 1;
 }
-.register-heading-title h1 {
-  font-family: Georgia, 'Noto Sans Sinhala', serif;
-  font-weight: 600;
-  letter-spacing: -.03em;
-  color: #fff7f2;
+.register-heading .register-heading-title h1 {
+  font-weight: 770;
+  letter-spacing: -.045em;
+  color: #f5f9ff;
+  text-shadow: none;
 }
-.register-heading-title p, .register-heading-title .register-heading-icon { color: #ffd8c9; text-shadow: none; }
-.register-heading-title .register-heading-icon { filter: none; }
-.register-heading .register-new-order,
-.sidebar .nav-item.active,
-.catalog .category-tab.active,
-.register-controls .price-mode-switch button.active,
-.catalog-view-switch .icon-button[aria-pressed="true"],
-.order-panel .order-types button.active,
-.catalog .product-card .product-add,
-button.button-primary.checkout-button {
-  background: linear-gradient(140deg,#b95566,#8a354d);
-  border-color: #be6476;
+.register-heading .register-heading-title :is(p, .register-heading-icon) {
+  color: #b3d7ff;
+  text-shadow: none;
+  filter: none;
+}
+.register-heading .register-heading-icon {
+  padding: 10px;
+  border: 1px solid #4889d7;
+  border-radius: 14px;
+  background: #113569;
+}
+.register-heading .shift-pill { box-shadow: none; }
+.register-heading .register-held-bills,
+.register-heading .register-held-bills:hover:not(:disabled) {
+  background: #132b53;
+  border-color: #477cc0;
   box-shadow: none;
-  color: #fff9f5;
 }
-.register-heading .register-held-bills {
-  background: #452c3d;
-  border-color: #9d6c80;
-  color: #fff9f5;
+.register-heading .register-new-order,
+.register-heading .register-new-order:hover:not(:disabled) {
+  background: var(--fashion-action-fill);
+  border-color: var(--fashion-action-edge);
+  box-shadow: none;
 }
-:root[data-chandana-theme="light"] .catalog .product-card {
-  background: #fffdfa;
-  border-color: #e0cbc8;
-  box-shadow: 0 5px 15px #4e28100e;
+
+:root[data-chandana-theme] :is(.register-controls .price-mode-switch, .register-controls .search-input,
+  .register-controls .sort-select, .catalog .category-tab, .catalog-view-switch, .pos-catalog-actions .button) {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+  box-shadow: none;
 }
-:root[data-chandana-theme="light"] .catalog .product-card.in-cart { border-color: #ad5466; }
-:root[data-chandana-theme="light"] .catalog .product-card.low-stock { border-color: #cc8745; }
-:root[data-chandana-theme="light"] .product-card .product-info h3,
-:root[data-chandana-theme="light"] .product-card .product-bottom strong,
-:root[data-chandana-theme="light"] .catalog-title h2 { color: #39232d; }
-:root[data-chandana-theme="light"] .product-card .product-info p,
-:root[data-chandana-theme="light"] .product-card .product-bottom > div > span { color: #715861; }
-.catalog .product-card .product-image-wrap { background: #f0e5dc; }
-.catalog .product-card .product-image-wrap img { object-fit: contain; }
-.order-panel {
-  background: linear-gradient(160deg,#2c202b,#201823);
-  border-color: #775369;
+:root[data-chandana-theme] .catalog .category-tab:not(.active) svg { color: var(--mint); }
+:root[data-chandana-theme] :is(.register-controls .search-input input, .register-controls .sort-select select,
+  .catalog .category-tab small, .catalog-view-switch .icon-button) { color: inherit; }
+:root[data-chandana-theme] .register-controls .search-input input::placeholder { color: var(--muted); }
+:root[data-chandana-theme] :is(.catalog .category-tab.active, .catalog-view-switch .icon-button[aria-pressed="true"],
+  .register-controls .price-mode-switch button.active, .order-panel .order-types button.active) {
+  background: var(--fashion-action-fill);
+  border-color: var(--fashion-action-edge);
+  color: #fff;
+  box-shadow: none;
 }
-.order-panel-header {
-  background: #452b3d;
-  border-color: #6a435a;
+:root[data-chandana-theme] .price-mode-switch:has(> .price-mode-indicator:not([hidden])) > button.active {
+  background: transparent;
+  border-color: transparent;
 }
-.order-panel-header h2, .order-panel-header .eyebrow { color: #fff1eb; }
-.order-panel .order-total strong { color: #ffc0ac; }
-.login-art {
-  background:
-    linear-gradient(115deg,#281c28eb,#3926315c),
-    url('/images/fashion/editorial.jpg') center / cover no-repeat,
-    #281c28;
+:root[data-chandana-theme] .price-mode-switch > .price-mode-indicator {
+  background: var(--fashion-action-fill);
+  border-color: var(--fashion-action-edge);
+  box-shadow: none;
 }
-.login-orb { opacity: .13; }
-@media (max-width:760px) {
-  .register-heading { min-height: 113px; }
-  .register-heading::before { background-position: center, 63% center; }
+:root[data-chandana-theme] .catalog-title h2 { color: var(--text); }
+:root[data-chandana-theme] .catalog-title h2 span {
+  background: var(--fashion-tint);
+  color: var(--fashion-strong);
 }
-@media (prefers-reduced-motion:no-preference) {
-  .product-count, .cart-line {
-    animation: saluwa-item-confirm 220ms cubic-bezier(.23,.7,.38,1) both;
+
+:root[data-chandana-theme] .catalog .product-card {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: var(--fashion-shadow);
+}
+:root[data-chandana-theme] .catalog .product-card:is(:hover, .in-cart) { border-color: var(--register-accent); }
+:root[data-chandana-theme] .catalog .product-card.low-stock { border-color: var(--fashion-warn); }
+:root[data-chandana-theme] .catalog .product-card .product-image-wrap {
+  background: var(--fashion-image);
+  border-color: var(--line);
+}
+:root[data-chandana-theme] .catalog .product-card .product-image-wrap img { object-fit: contain; padding: 0; }
+:root[data-chandana-theme] .catalog .product-card .product-image-wrap::after { display: none; }
+:root[data-chandana-theme] .catalog .product-card .product-info h3 { color: var(--text); }
+:root[data-chandana-theme] .catalog .product-card :is(.product-info p, .product-bottom > div > span) { color: var(--muted); }
+:root[data-chandana-theme] .catalog .product-card .product-low-stock { color: var(--fashion-warn); }
+:root[data-chandana-theme] .catalog .product-card .product-bottom strong {
+  color: var(--fashion-strong);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-chandana-theme] .catalog .product-card .product-add {
+  background: var(--fashion-action-fill);
+  border-color: var(--fashion-action-edge);
+  box-shadow: none;
+  color: #fff;
+}
+:root[data-chandana-theme] .catalog .product-card .product-add:hover:not(:disabled) { background: var(--fashion-action); }
+
+:root[data-chandana-theme] .order-panel {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: var(--fashion-shadow);
+  color: var(--text);
+}
+:root[data-chandana-theme] .order-panel-header {
+  background: var(--fashion-tint);
+  border-color: var(--line);
+  color: var(--fashion-strong);
+}
+:root[data-chandana-theme] .order-panel :is(.order-panel-header h2, .register-order-title > svg, .order-total > strong) {
+  color: var(--fashion-strong);
+}
+:root[data-chandana-theme] .order-panel :is(.draft-label, .order-types, .order-types button:not(.active),
+  .customer-select, .order-table-select, .order-header-actions .icon-button, .quantity-control, .empty-cart-art) {
+  background: var(--panel-raised);
+  border-color: var(--line);
+  color: var(--text);
+}
+:root[data-chandana-theme] .order-panel :is(.order-items-heading, .cart-options button, .order-totals,
+  .cart-safety, .cart-line-info > span, .empty-cart p, .order-total small, .line-note-button) { color: var(--muted); }
+:root[data-chandana-theme] .order-panel :is(.order-items-heading, .cart-options, .cart-lines, .cart-line,
+  .order-totals, .order-total) { border-color: var(--line); }
+:root[data-chandana-theme] .order-panel :is(.cart-line-end > strong, .order-total > span,
+  .empty-cart h3, .quantity-control button, .quantity-control .quantity-entry) { color: var(--text); }
+:root[data-chandana-theme] .order-panel .checkout-button:not(:disabled),
+:root[data-chandana-theme] .mobile-cart-button {
+  background: var(--fashion-action-fill);
+  border-color: var(--fashion-action-edge);
+  box-shadow: none;
+  color: #fff;
+}
+:root[data-chandana-theme] .order-panel .checkout-button:disabled {
+  background: var(--panel-raised);
+  border-color: var(--line);
+  color: var(--muted);
+  box-shadow: none;
+}
+:root[data-chandana-theme] .order-panel .credit-sale-button {
+  background: var(--fashion-tint);
+  border-color: var(--line);
+  color: var(--fashion-strong);
+}
+
+:root[data-chandana-theme] :is(.management-page .panel, .management-page .stat-card,
+  .notification-popover, .modal:not(.receipt-modal)) {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+}
+:root[data-chandana-theme] .modal:not(.receipt-modal) {
+  box-shadow: 0 24px 58px #04102755;
+}
+:root[data-chandana-theme] :is(.modal:not(.receipt-modal), .management-page) :is(.input, .select, textarea) {
+  background-color: var(--register-inset);
+  border-color: var(--line);
+  color: var(--text);
+}
+:root[data-chandana-theme] :is(.modal:not(.receipt-modal), .management-page) .input::placeholder { color: var(--muted); }
+:root[data-chandana-theme] .modal:not(.receipt-modal) :is(.field > span, .field small,
+  .product-dialog-header p, .photo-picker small, .product-profit-preview small) { color: var(--muted); }
+:root[data-chandana-theme] .product-dialog .product-profit-preview {
+  color: var(--fashion-success);
+  background: var(--fashion-success-bg);
+  border-color: var(--line);
+}
+:root[data-chandana-theme] .product-dialog .product-profit-preview strong { color: var(--fashion-success); }
+:root[data-chandana-theme] :is(.sort-select, .branch-picker, .order-panel .customer-select) option {
+  background: var(--panel);
+  color: var(--text);
+}
+:root[data-chandana-theme="light"] .management-page :is(.table-wrap, .data-table, .metric-card, .empty, .report-chart) {
+  color: var(--text);
+  border-color: var(--line);
+}
+:root[data-chandana-theme="light"] .app :is(.button-ghost, .icon-button):not(.register-heading *, .button-primary, .topbar *, .icon-button[aria-pressed="true"]) {
+  color: var(--text);
+}
+
+:root[data-chandana-theme] .management-page :is(.stat-card, .management-card-heading) h2 {
+  color: var(--text);
+}
+:root[data-chandana-theme] .management-page :is(.stat-card .stat-top, .stat-card .stat-foot,
+  .management-card-heading p, .chart-total span) { color: var(--muted); }
+:root[data-chandana-theme] .management-page :is(.chart-total, .stat-card .stat-top > svg) { color: var(--fashion-strong); }
+:root[data-chandana-theme] .catalog-variant-filters .sort-select {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+}
+:root[data-chandana-theme] .management-page .stat-card-accent {
+  background: var(--fashion-tint) !important;
+  border-color: var(--line) !important;
+}
+:root[data-chandana-theme] .management-page :is(.stat-icon, .stat-trend, .stat-card-accent > strong, .chart-series) {
+  color: var(--fashion-strong);
+}
+:root[data-chandana-theme] :is(.profit-summary, .profit-metrics > div, .profit-controls label, .profit-result) {
+  border-color: var(--line);
+}
+:root[data-chandana-theme] .profit-summary {
+  background: var(--panel);
+  color: var(--text);
+}
+:root[data-chandana-theme] :is(.profit-metrics > div, .profit-controls label, .profit-icon) {
+  background: var(--panel-raised);
+  border-color: var(--line);
+}
+:root[data-chandana-theme] .profit-controls input { color-scheme: inherit; }
+:root[data-chandana-theme] :is(.profit-title .eyebrow, .profit-icon, .profit-positive) { color: var(--fashion-success); }
+:root[data-chandana-theme] .profit-negative { color: var(--danger); }
+:root[data-chandana-theme] .profit-deductions b { color: var(--text); }
+:root[data-chandana-theme] .profit-notice { color: var(--fashion-warn); }
+:root[data-chandana-theme] .catalog-variant-filters:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 0 6px;
+}
+:root[data-chandana-theme] .catalog-variant-filters .sort-select {
+  flex: 0 1 164px;
+  min-width: 0;
+  height: 34px;
+}
+:root[data-chandana-theme] .catalog-variant-filters .sort-select select {
+  min-width: 0;
+  color: var(--text);
+}
+:root[data-chandana-theme] .price-mode-switch button:not(.active, :disabled) { color: var(--muted); }
+:root[data-chandana-theme] .price-mode-switch button:not(.active, :disabled):hover { background: var(--fashion-tint); }
+:root[data-chandana-theme] .order-panel .order-customer-row,
+:root[data-chandana-theme] .order-panel .order-customer-row .pos-add-customer {
+  background: var(--panel-raised);
+  color: var(--fashion-strong);
+  border-color: var(--line);
+}
+:root[data-chandana-theme] .order-panel .order-customer-row select {
+  background: transparent;
+  color: var(--text);
+}
+:root[data-chandana-theme] .order-panel .credit-sale-button > span { color: var(--muted); }
+:root[data-chandana-theme] .mobile-cart-button small { color: #e4f1ff; }
+:root[data-chandana-theme] .modal-backdrop:has(.product-dialog) {
+  background: #041023a8;
+  backdrop-filter: none;
+}
+:root[data-chandana-theme] .product-dialog {
+  scroll-padding-bottom: 74px;
+}
+:root[data-chandana-theme] .product-dialog .form-actions {
+  position: sticky;
+  bottom: -1px;
+  z-index: 2;
+  padding-block: 12px;
+  border-color: var(--line);
+  background: var(--panel);
+}
+:root[data-chandana-theme] .product-dialog :is(.input, .select):focus {
+  border-color: var(--register-outline);
+  box-shadow: 0 0 0 3px #2783ef25;
+}
+@media (max-width: 760px) {
+  :root[data-chandana-theme] .register-heading { min-height: 100px; }
+  :root[data-chandana-theme] .register-heading::before {
+    background:
+      linear-gradient(90deg, #08132efa 22%, #0a1648b3 56%, #101b466b),
+      url('/images/fashion/studio-rail.jpg') 69% 44% / cover no-repeat;
   }
-  @keyframes saluwa-item-confirm {
-    from { opacity: .55; translate: 0 5px; scale: .97; }
-    to { opacity: 1; translate: none; scale: 1; }
-  }
+  .register-heading .register-heading-icon { padding: 6px; border-radius: 10px; }
 }

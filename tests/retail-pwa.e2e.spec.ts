@@ -25,7 +25,9 @@ test('Saluwa Fashon is installable from the cloud PIN screen before signing in',
   const session = await context.newCDPSession(page);
   try {
     expect((await session.send('Page.getAppManifest')).errors).toEqual([]);
-    expect((await session.send('Page.getInstallabilityErrors')).installabilityErrors).toEqual([]);
+    const {installabilityErrors} = await session.send('Page.getInstallabilityErrors');
+    // Playwright isolates ordinary contexts in private mode. Still fail for manifest or service worker errors.
+    expect(installabilityErrors.filter(error => error.errorId !== 'in-incognito')).toEqual([]);
   } finally {
     await session.detach();
   }

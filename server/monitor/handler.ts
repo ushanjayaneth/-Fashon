@@ -189,7 +189,7 @@ export function createMonitorHandler(options:MonitorOptions={}) {
           // Initialize an empty cloud business only; never replace existing records.
           if(canonical?.source.revoked)return fail('The primary workspace was revoked. Select an authorized workspace.',409);
           const timestamp=now(),sourceId='main-store';
-          const settings={businessName:'සළුව Fashon',tagline:'Clothing & accessories',currency:'LKR',taxRate:0,serviceChargeRate:0,receiptFooter:'Thank you for your order.',lowStockAlerts:true,autoPrint:false,language:'en',receiptPaperWidthMm:80,receiptContentWidthMm:72,receiptMarginMm:2,receiptOffsetMm:0,receiptFontSize:10};
+          const settings={businessName:'සළුව_Fashon',tagline:'Clothing & accessories',currency:'LKR',taxRate:0,serviceChargeRate:0,receiptFooter:'Thank you for your order.',lowStockAlerts:true,autoPrint:false,language:'en',receiptPaperWidthMm:80,receiptContentWidthMm:72,receiptMarginMm:2,receiptOffsetMm:0,receiptFontSize:10};
           const rows:CloudChange[]=[
             {kind:'branch',id:'b1',branchId:null,value:{id:'b1',name:'Main branch',nameSi:'Main branch',code:'MAIN',address:'',phone:''}},
             {kind:'settings',id:'settings',branchId:null,value:settings},

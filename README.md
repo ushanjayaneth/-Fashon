@@ -1,4 +1,4 @@
-# සළුව Fashon
+# සළුව_Fashon
 
 An apparel point of sale with retail and wholesale pricing, separate stock and barcodes for each size and colour, and an installable offline workspace.
 

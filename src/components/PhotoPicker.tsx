@@ -1,8 +1,8 @@
 import {useTranslation} from "../lib/language";
 import {lazy, Suspense, useEffect, useId, useImperativeHandle, useRef, useState, type Ref} from 'react';
 import {Camera, ImagePlus, Link, Search, Upload, X} from 'lucide-react';
-import {isLegacyInlineProductPhoto, isProductImageReference, MAX_PRODUCT_IMAGE_REFERENCE_LENGTH, mediaIdFromReference} from '../../shared/media';
-import {bundledCatalogPhotos, catalogImageUrl, isOnlineCatalogPhoto, matchingCatalogPhotos, photoBarcode, photoQuery, photoSearchTimeoutMs, type CatalogPhoto} from '../../shared/product-photo-catalog';
+import {DEFAULT_PRODUCT_IMAGE, isLegacyInlineProductPhoto, isProductImageReference, MAX_PRODUCT_IMAGE_REFERENCE_LENGTH, mediaIdFromReference} from '../../shared/media';
+import {bundledCatalogPhotos, catalogImageUrl, isApparelPhotoDescription, isOnlineCatalogPhoto, matchingCatalogPhotos, photoBarcode, photoQuery, photoSearchTimeoutMs, type CatalogPhoto} from '../../shared/product-photo-catalog';
 import {compressFile} from '../lib/media';
 import {isDeviceWorkspace} from '../lib/workspace-mode';
 import {sharedCloudSource} from '../lib/cloud-shared';
@@ -47,9 +47,9 @@ export function PhotoPicker({ref, value, onChange, onBusyChange, disabled = fals
     ? matchingCatalogPhotos([...bundledCatalogPhotos, ...remote.filter(photo => !photo.related)], query, barcode)[0] ?? null
     : null;
   const legacyInline = isLegacyInlineProductPhoto(value);
-  const preview = value || suggestedPhoto?.image || "";
+  const preview = value && value !== DEFAULT_PRODUCT_IMAGE ? value : suggestedPhoto?.image || "";
   const previewPhoto = selectedPhoto ?? suggestedPhoto;
-  const address = selectedPhoto?.image ?? (uploadedReference(value) || legacyInline ? '' : value);
+  const address = selectedPhoto?.image ?? (uploadedReference(value) || legacyInline || value === DEFAULT_PRODUCT_IMAGE ? '' : value);
 
   useEffect(() => {
     const form = picker.current?.closest("form");
@@ -85,7 +85,7 @@ export function PhotoPicker({ref, value, onChange, onBusyChange, disabled = fals
         if (!response.ok) throw new Error('Photo search unavailable');
         const data = await response.json();
         if (!Array.isArray(data.photos)) throw new Error('Invalid photo search response');
-        if (!controller.signal.aborted) setSearchResult({key: searchKey, photos: data.photos.filter(isOnlineCatalogPhoto), failed: false});
+        if (!controller.signal.aborted) setSearchResult({key: searchKey, photos: data.photos.filter((photo: CatalogPhoto) => photo && typeof photo.name === 'string' && Boolean(photo.commonsPageId) && isOnlineCatalogPhoto(photo) && isApparelPhotoDescription(photo.name)), failed: false});
       } catch {
         if (!controller.signal.aborted) setSearchResult({key: searchKey, photos: [], failed: true});
       }

@@ -41,6 +41,8 @@ import {
   Keyboard,
   PauseCircle,
   Database,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import {applyAppUpdate, appUpdateReadyEvent, offlineShellReady, subscribeOfflineShell} from './lib/app-worker';
 import type { Page, Snapshot, User } from "../shared/types";
@@ -66,6 +68,7 @@ import ConnectivityStatus from './components/ConnectivityStatus';
 import {adminPages,cashierSnapshot,hydrateAdminAccess,lockAdmin,unlockAdmin,useAdminAccess} from './lib/admin-access';
 import CashierShift from './components/CashierShift';
 import {InstallAppButton} from './components/InstallApp';
+import './styles/saluwa-login.css';
 
 const Management = lazy(() => import('./pages/Management'));
 const StaffWorkspace = lazy(()=>import('./pages/Staff'));
@@ -132,20 +135,24 @@ function Brand({onAdmin,unlocked=false}:{onAdmin?:()=>void;unlocked?:boolean}={}
     <div className="brand">
       {onAdmin?<button type="button" className="brand-mark admin-logo-button" aria-label={unlocked?tr("Lock admin access"):tr("Unlock admin access")} title={unlocked?tr("Lock admin access"):tr("Unlock admin access")} aria-pressed={unlocked} onClick={onAdmin}><ShoppingCart size={31} strokeWidth={2} aria-hidden="true"/><span className={`admin-logo-status ${unlocked?'unlocked':''}`}><LockKeyhole size={10}/></span></button>:<div className="brand-mark"><ShoppingCart size={31} strokeWidth={2} aria-hidden="true"/></div>}
       <div className="brand-wordmark">
-        <div className="brand-name">සළුව Fashon</div>
+        <div className="brand-name">සළුව_Fashon</div>
         <span className="brand-caption">{tr("RETAIL WORKSPACE")}</span>
       </div>
     </div>
   );
 }
 
-function Login({ onLogin,onSetup,onRestore,deviceInfo=null,cloudLogin }: { onLogin?: (user: User) => void;onSetup?:()=>void;onRestore?:()=>void;deviceInfo?:LocalWorkspaceInfo|null;cloudLogin?:(pin:string)=>Promise<void> }) {
+function Login({ onLogin,onSetup,onRestore,deviceInfo=null,cloudLogin,onThemeChange }: { onLogin?: (user: User) => void;onSetup?:()=>void;onRestore?:()=>void;deviceInfo?:LocalWorkspaceInfo|null;cloudLogin?:(pin:string)=>Promise<void>;onThemeChange?:(theme:"dark"|"light")=>void }) {
   const tr = useTranslation();
   const mode=useWorkspaceMode();
   const [pin, setPin] = useState("");
+  const [showPin, setShowPin] = useState(false);
+  const [light, setLight] = useState(() => uiStorage.getItem("saluwa-theme") === "light");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function login(value: string) {
+    if (busy) return;
+    setShowPin(false);
     setBusy(true);
     setError("");
     try {
@@ -159,28 +166,17 @@ function Login({ onLogin,onSetup,onRestore,deviceInfo=null,cloudLogin }: { onLog
     }
   }
   return (
-    <div className="login-page">
+    <div className={`login-page saluwa-signin ${light ? "is-light" : ""}`}>
       <section className="login-art">
         <Brand />
         <div className="login-copy">
-          <div className="eyebrow">
-            <span className="status-dot" /> {tr("A LITTLE MORE ORDER. A LOT LESS FRICTION.")}</div>
-          <h1>{tr("Every product.")}<br />{tr("Every sale.")}<br />
+          <h1>
+            {tr("Every product.")}<br />
+            {tr("Every sale.")}<br />
             <em>{tr("Under control.")}</em>
           </h1>
           <p>{tr("A clear view of your counter, your shelves, and the numbers that keep your store moving.")}</p>
-          <div className="login-badges">
-            <span>
-              {cloudLogin?<><Wifi size={14} /> {tr("Your shop, connected")}</>:<><WifiOff size={14} /> {tr("Works without internet")}</>}
-            </span>
-            <span>
-              <MonitorSmartphone size={14} /> {tr("Made for every screen")}</span>
-          </div>
         </div>
-        <div className="login-footer">
-          <ShieldCheck size={14} /> {cloudLogin?tr("One shop. The same data on every device."):tr("Stored at your branch. Synced on your terms.")}
-        </div>
-        <div className="login-orb" />
       </section>
       <section className="login-panel">
         <form
@@ -191,41 +187,72 @@ function Login({ onLogin,onSetup,onRestore,deviceInfo=null,cloudLogin }: { onLog
           }}
         >
           <div className="login-controls">
-            <div className="login-lock"><LockKeyhole size={23} /></div>
-            <LanguageToggle />
+            <div className="login-lock"><LockKeyhole size={25} aria-hidden="true" /></div>
+            <div className="saluwa-login-actions">
+              <LanguageToggle />
+              <button
+                type="button"
+                aria-label={light ? tr("Dark mode") : tr("Light mode")}
+                title={light ? tr("Dark mode") : tr("Light mode")}
+                onClick={() => {
+                  const nextTheme = light ? "dark" : "light";
+                  uiStorage.setItem("saluwa-theme", nextTheme);
+                  setLight(nextTheme === "light");
+                  onThemeChange?.(nextTheme);
+                }}
+              >
+                {light ? <Moon size={17} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+              </button>
+            </div>
           </div>
-          <div className="eyebrow">{tr("YOUR STORE, IN ORDER")}</div>
           <h2>{!cloudLogin&&mode==='device'&&!deviceInfo?tr("Make it your store."):tr("Welcome back.")}</h2>
           <p>{cloudLogin?tr("Sign in online once on a new device. Wait for Offline ready before disconnecting."):mode==='device'?tr("Enter your private staff PIN to open this device’s saved workspace."):tr("Enter your staff PIN to open your workspace.")}</p>
           {error && (
-            <div className="error-message" role="alert">
+            <div className="error-message" id="saluwa-login-error" role="alert">
               {error}
             </div>
           )}
           {(cloudLogin||mode==='hub'||deviceInfo)&&<>
-          <label className="field">
-            <span>{tr("Staff PIN")}</span>
-            <input
-              className="input pin-input"
-              type="password"
-              inputMode="numeric"
-              pattern={cloudLogin?'[0-9]{6,16}':'[0-9]{4,12}'}
-              autoComplete="current-password"
-              required
-              minLength={cloudLogin?6:4}
-              maxLength={cloudLogin?16:12}
-              value={pin}
-              onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-              placeholder="••••"
-              aria-label={tr("Staff PIN")}
-            />
-          </label>
+          <div className="field">
+            <label htmlFor="saluwa-staff-pin">{tr("Staff PIN")}</label>
+            <div className="saluwa-pin-control">
+              <LockKeyhole size={17} className="saluwa-pin-icon" aria-hidden="true" />
+              <input
+                id="saluwa-staff-pin"
+                className="input pin-input"
+                type={showPin ? "text" : "password"}
+                inputMode="numeric"
+                pattern={cloudLogin ? "[0-9]{6,16}" : "[0-9]{4,12}"}
+                autoComplete="current-password"
+                required
+                minLength={cloudLogin ? 6 : 4}
+                maxLength={cloudLogin ? 16 : 12}
+                value={pin}
+                onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+                placeholder={tr("Enter your PIN")}
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? "saluwa-login-error" : undefined}
+              />
+              <button
+                className="saluwa-pin-visibility"
+                type="button"
+                aria-label={showPin ? tr("Hide PIN") : tr("Show PIN")}
+                title={showPin ? tr("Hide PIN") : tr("Show PIN")}
+                aria-controls="saluwa-staff-pin"
+                onClick={() => setShowPin(!showPin)}
+              >
+                {showPin ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+              </button>
+            </div>
+          </div>
           <button
+            type="submit"
             className="button button-primary login-submit"
             disabled={busy}
+            aria-busy={busy}
           >
             {busy ? (
-              <RefreshCw size={15} className="spin" />
+              <><RefreshCw size={15} className="spin" aria-hidden="true" /> {tr("Opening workspace…")}</>
             ) : (
               <>{tr("Open workspace")} <ArrowRight size={15} />
               </>
@@ -241,7 +268,7 @@ function Login({ onLogin,onSetup,onRestore,deviceInfo=null,cloudLogin }: { onLog
           >
             <Leaf size={15} /> {tr("Explore demo workspace")} <ArrowUpRight size={14} />
           </button>
-          <p className="demo-caption">{tr("Sample grocery products · no real payments")}<br />{tr("Demo owner PIN: 1234")}</p></>}
+          <p className="demo-caption">{tr("Sample apparel products · demo payments")}<br />{tr("Demo owner PIN: 1234")}</p></>}
           {!cloudLogin&&mode==='hub'&&<div className="device-login-option"><div className="login-divider">{tr("work on this device")}</div>{deviceInfo?<button type="button" className="button full-width" onClick={()=>setWorkspaceMode('device')}><Database size={15}/> {tr("Open saved device workspace")}</button>:<><button type="button" className="button full-width" onClick={onSetup}><Database size={15}/> {tr("Set up this device")}</button><button type="button" className="button button-ghost full-width" onClick={onRestore}>{tr("Restore device backup")}</button><p className="demo-caption">{tr("Keep your workspace on this device. No hosted backend required.")}</p></>}</div>}
           {!cloudLogin&&mode==='device'&&<><p className="demo-caption">{deviceInfo?tr("Saved on this device · Setup complete"):tr("Device data is unavailable. Restore your backup or create a new workspace.")}<br/><button type="button" className="button button-ghost button-small" onClick={()=>setWorkspaceMode('hub')}>{tr("Use branch hub instead")}</button></p>{!deviceInfo&&<div className="device-login-option"><button type="button" className="button full-width" onClick={onRestore}>{tr("Restore device backup")}</button><button type="button" className="button button-primary full-width" onClick={onSetup}><Store size={16}/> {tr("Create your store")}</button></div>}</>}
         </form>
@@ -303,11 +330,11 @@ function WorkspaceApp() {
     window.addEventListener('online',upload);window.addEventListener('focus',upload);document.addEventListener('visibilitychange',upload);window.addEventListener('local-workspace-change',change);
     return()=>{clearTimeout(timer);clearInterval(interval);window.removeEventListener('online',upload);window.removeEventListener('focus',upload);document.removeEventListener('visibilitychange',upload);window.removeEventListener('local-workspace-change',change);};
   },[deviceMode]);
-  const [theme, setTheme] = useState<"dark" | "light">(() => uiStorage.getItem("saluwa-theme") === "dark" ? "dark" : "light");
+  const [theme, setTheme] = useState<"dark" | "light">(() => uiStorage.getItem("saluwa-theme") === "light" ? "light" : "dark");
   const [fullscreen, setFullscreen] = useState(() => !!document.fullscreenElement);
   useEffect(() => {
     document.documentElement.dataset.chandanaTheme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#edf4ff" : "#070f23");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#eef3fc" : "#071020");
     uiStorage.setItem("saluwa-theme", theme);
   }, [theme]);
   useEffect(() => {
@@ -682,7 +709,7 @@ function WorkspaceApp() {
   }
   if (starting) return <Spinner />;
   if (!user&&sharedCloudSource())return <CloudPOSEntry source={sharedCloudSource()!}/>;
-  if (!user) return <><Login onLogin={onLogin} onSetup={()=>setDeviceSetup(true)} onRestore={()=>setDeviceRestore(true)} deviceInfo={deviceInfo}/><Suspense fallback={<Spinner label={tr("Opening device setup")}/>}>{deviceSetup&&<DeviceSetup onClose={()=>setDeviceSetup(false)} onComplete={(next)=>{setDeviceSetup(false);setBranchId('b1');setUser(next);uiStorage.setItem('retail-device-last-user',JSON.stringify(next));void getLocalWorkspaceInfo().then(setDeviceInfo);}}/>}{deviceRestore&&<InitialDeviceRestore onClose={()=>setDeviceRestore(false)}/>}</Suspense></>;
+  if (!user) return <><Login onLogin={onLogin} onThemeChange={setTheme} onSetup={()=>setDeviceSetup(true)} onRestore={()=>setDeviceRestore(true)} deviceInfo={deviceInfo}/><Suspense fallback={<Spinner label={tr("Opening device setup")}/>}>{deviceSetup&&<DeviceSetup onClose={()=>setDeviceSetup(false)} onComplete={(next)=>{setDeviceSetup(false);setBranchId('b1');setUser(next);uiStorage.setItem('retail-device-last-user',JSON.stringify(next));void getLocalWorkspaceInfo().then(setDeviceInfo);}}/>}{deviceRestore&&<InitialDeviceRestore onClose={()=>setDeviceRestore(false)}/>}</Suspense></>;
   if (!data || data.branch.id !== branchId) {
     if (loadError)
       return (
@@ -926,7 +953,7 @@ function WorkspaceApp() {
                 <ShieldCheck size={10} /> {deviceMode?tr("Device workspace · Saved locally"):tr("Local-first retail workspace")}
               </span>
               <span>
-                සළුව Fashon <i style={{ opacity: 0.4 }}>·</i> {tr("v0.1.0")}</span>
+                සළුව_Fashon <i style={{ opacity: 0.4 }}>·</i> {tr("v0.1.0")}</span>
             </div>
           </div>
         </main>
