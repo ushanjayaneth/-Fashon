@@ -1,4 +1,4 @@
-import {useLanguage, useTranslation} from "../lib/language";
+import {useTranslation} from "../lib/language";
 import {matchesProductSearch, productVariantLabel, saleProductName} from '../../shared/fashion';
 import {useOverviewRing} from "../lib/overview-ring";
 import DrawerMovements from "../components/DrawerMovements";
@@ -291,7 +291,6 @@ function downloadCSV(filename: string, rows: (string | number)[][]) {
 export default function Management({ page }: { page: Page }) {
   const tr = useTranslation();
   const { data, branchId, locale, mutate, notify, refresh } = usePOS();
-  const {setLocale} = useLanguage();
   const paymentRing = useOverviewRing(page === "overview");
   const [search, setSearch] = useState("");
   const [catalogSearch, setCatalogSearch] = useState("");
@@ -2613,12 +2612,6 @@ export default function Management({ page }: { page: Page }) {
                       })
                     }
                   />
-                </Field>
-                <Field label={tr("Language on this device")}>
-                  <select className="select" value={locale} onChange={event => setLocale(event.target.value === "si" ? "si" : "en")}>
-                    <option value="en" lang="en">English</option>
-                    <option value="si" lang="si">සිංහල</option>
-                  </select>
                 </Field>
                 <Field label={tr("Currency")}>
                   <input className="input" value={settings.currency} disabled />

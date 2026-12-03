@@ -85,7 +85,7 @@
   box-shadow: 0 4px 12px #075ecb32;
   color: #fff;
 }
-:root[data-chandana-theme] :is(.topbar-date, .topbar .branch-picker, .topbar .icon-button, .topbar .language-toggle,
+:root[data-chandana-theme] :is(.topbar-date, .topbar .branch-picker, .topbar .icon-button,
   .topbar .theme-control, .sidebar .user-card, .sidebar-footer .hub-status) {
   background: var(--panel);
   border-color: var(--line);

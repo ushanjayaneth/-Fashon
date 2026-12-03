@@ -1,4 +1,4 @@
-import {LanguageToggle, useLanguage, useTranslation} from "./lib/language";
+import {useLanguage, useTranslation} from "./lib/language";
 import {playNavigationTap, useNavigationFeedback} from "./lib/navigation-feedback";
 import {PageLoading, PageReveal} from "./components/PageFeedback";
 import {startPeripheralConnections} from './lib/peripherals';
@@ -189,7 +189,6 @@ function Login({ onLogin,onSetup,onRestore,deviceInfo=null,cloudLogin,onThemeCha
           <div className="login-controls">
             <div className="login-lock"><LockKeyhole size={25} aria-hidden="true" /></div>
             <div className="saluwa-login-actions">
-              <LanguageToggle />
               <button
                 type="button"
                 aria-label={light ? tr("Dark mode") : tr("Light mode")}
@@ -832,7 +831,6 @@ function WorkspaceApp() {
             </div>
             <div className="topbar-actions">
               <ConnectivityStatus/>
-              <LanguageToggle />
               <span className="topbar-date">
                 <CalendarDays size={16} aria-hidden="true" />
                 {new Intl.DateTimeFormat(locale === "si" ? "si-LK" : "en-GB", {
