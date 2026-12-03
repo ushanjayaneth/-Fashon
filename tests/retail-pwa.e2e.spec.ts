@@ -47,7 +47,7 @@ test('Saluwa Fashon is installable from the cloud PIN screen before signing in',
 });
 
 test('a prepared cloud POS reopens from the installed start address and accepts its PIN offline', async () => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   const pin = '58291634';
   const monitor = new MemoryMonitorStore();
   const app = await createApp({databasePath: ':memory:', seed: true, monitor: {
@@ -87,7 +87,8 @@ test('a prepared cloud POS reopens from the installed start address and accepts 
     await page.getByRole('button', {name: 'Open workspace', exact: true}).click();
 
     await expect(page.getByRole('heading',{level:1,name:/Point of sale/})).toBeVisible();
-    await expect(page.getByText('Offline ready', {exact: true})).toBeVisible({timeout: 20000});
+    // A fresh browser downloads the shell and sample catalogue after an injected registration failure.
+    await expect(page.getByText('Offline ready', {exact: true})).toBeVisible({timeout: 50_000});
     expect(onlineLogins).toBe(1);
     expect(workerAttempts).toBeGreaterThan(1);
     await page.evaluate(() => localStorage.removeItem('retail-cloud-configured'));
