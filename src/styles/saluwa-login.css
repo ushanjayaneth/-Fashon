@@ -59,11 +59,9 @@
   flex: 0 0 auto;
   width: 54px;
   height: 54px;
-  border: 1px solid #6ecfff67;
-  border-radius: 16px;
-  background: linear-gradient(145deg, #18437c, #071b3d);
-  color: #78daff;
-  box-shadow: 0 6px 24px #06102c7d;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .saluwa-signin .login-art .brand-name {
@@ -327,12 +325,6 @@
   .saluwa-signin .login-art .brand-mark {
     width: 44px;
     height: 44px;
-    border-radius: 13px;
-  }
-
-  .saluwa-signin .login-art .brand-mark > svg {
-    width: 25px;
-    height: 25px;
   }
 
   .saluwa-signin .login-copy { padding: 0; }

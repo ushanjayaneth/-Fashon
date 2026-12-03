@@ -63,13 +63,11 @@
   color: var(--text);
 }
 :root[data-chandana-theme] .sidebar .brand .brand-mark {
-  background: url('/icons/app-icon-192.png') center / cover no-repeat;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  background: none;
+  border-color: transparent;
   box-shadow: none;
   overflow: visible;
 }
-.sidebar .brand .brand-mark > svg:first-child { opacity: 0; }
 .sidebar .brand-name { color: var(--text); font-size: 17px; font-weight: 760; }
 .sidebar .brand-caption { color: var(--muted); letter-spacing: .12em; }
 :root[data-chandana-theme] .sidebar :is(.nav-label, .user-details small, .nav-item:not(.active)) {

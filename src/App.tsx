@@ -1,3 +1,5 @@
+import {DemoEntry, DemoLink, DemoNotice} from './components/DemoWorkspace';
+import {demoStorageKey, isDemoWorkspace} from './lib/demo-mode';
 import {useLanguage, useTranslation} from "./lib/language";
 import {playNavigationTap, useNavigationFeedback} from "./lib/navigation-feedback";
 import {PageLoading, PageReveal} from "./components/PageFeedback";
@@ -79,9 +81,9 @@ const InitialDeviceRestore = lazy(() => import('./components/DeviceSetup').then(
 
 // Optional UI preferences must never block access to committed business records.
 const uiStorage = {
-  getItem(key: string) {try {return localStorage.getItem(key);} catch {return null;}},
-  setItem(key: string, value: string) {try {localStorage.setItem(key, value);} catch {/* The device database remains authoritative. */}},
-  removeItem(key: string) {try {localStorage.removeItem(key);} catch {/* An unavailable preference store does not invalidate a session. */}},
+  getItem(key: string) {try {return localStorage.getItem(demoStorageKey(key));} catch {return null;}},
+  setItem(key: string, value: string) {try {localStorage.setItem(demoStorageKey(key), value);} catch {/* The device database remains authoritative. */}},
+  removeItem(key: string) {try {localStorage.removeItem(demoStorageKey(key));} catch {/* An unavailable preference store does not invalidate a session. */}},
 };
 
 const navigation = [
@@ -131,9 +133,18 @@ const allowedPages: Record<string, string[]> = {
 };
 function Brand({onAdmin,unlocked=false}:{onAdmin?:()=>void;unlocked?:boolean}={}) {
   const tr = useTranslation();
+  const logo = <img className="workspace-logo" src="/icons/app-icon-192.png" alt="" width={44} height={44} />;
   return (
     <div className="brand">
-      {onAdmin?<button type="button" className="brand-mark admin-logo-button" aria-label={unlocked?tr("Lock admin access"):tr("Unlock admin access")} title={unlocked?tr("Lock admin access"):tr("Unlock admin access")} aria-pressed={unlocked} onClick={onAdmin}><ShoppingCart size={31} strokeWidth={2} aria-hidden="true"/><span className={`admin-logo-status ${unlocked?'unlocked':''}`}><LockKeyhole size={10}/></span></button>:<div className="brand-mark"><ShoppingCart size={31} strokeWidth={2} aria-hidden="true"/></div>}
+      {onAdmin ? (
+        <button type="button" className="brand-mark admin-logo-button"
+          aria-label={unlocked ? tr("Lock admin access") : tr("Unlock admin access")}
+          title={unlocked ? tr("Lock admin access") : tr("Unlock admin access")}
+          aria-pressed={unlocked} onClick={onAdmin}>
+          {logo}
+          <span className={`admin-logo-status ${unlocked ? 'unlocked' : ''}`}><LockKeyhole size={10} /></span>
+        </button>
+      ) : <div className="brand-mark">{logo}</div>}
       <div className="brand-wordmark">
         <div className="brand-name">සළුව_Fashon</div>
         <span className="brand-caption">{tr("RETAIL WORKSPACE")}</span>
@@ -272,6 +283,7 @@ function Login({ onLogin,onSetup,onRestore,deviceInfo=null,cloudLogin,onThemeCha
           {!cloudLogin&&mode==='device'&&<><p className="demo-caption">{deviceInfo?tr("Saved on this device · Setup complete"):tr("Device data is unavailable. Restore your backup or create a new workspace.")}<br/><button type="button" className="button button-ghost button-small" onClick={()=>setWorkspaceMode('hub')}>{tr("Use branch hub instead")}</button></p>{!deviceInfo&&<div className="device-login-option"><button type="button" className="button full-width" onClick={onRestore}>{tr("Restore device backup")}</button><button type="button" className="button button-primary full-width" onClick={onSetup}><Store size={16}/> {tr("Create your store")}</button></div>}</>}
         </form>
         <div className="login-bottom">
+          <DemoLink />
           <ShieldCheck size={12} /> {tr("Your session stays on this device.")} <InstallAppButton className="button button-ghost button-small" />
         </div>
       </section>
@@ -313,7 +325,7 @@ function WorkspaceApp() {
   const [branchId, setBranchId] = useState(
     () => uiStorage.getItem("retail-branch") || "b1",
   );
-  useEffect(()=>{if(!user)return;return startPeripheralConnections(branchId);},[branchId,user?.id]);
+  useEffect(()=>{if(!user||isDemoWorkspace)return;return startPeripheralConnections(branchId);},[branchId,user?.id]);
   // Restaurant-only links from copied bookmarks never render in the retail template.
   const page: Page = ["tables","kitchen","production"].includes(route.page) ? "pos" : route.page;
   const navigationFeedback = useNavigationFeedback(user && data?.branch.id === branchId ? page : null);
@@ -787,6 +799,7 @@ function WorkspaceApp() {
             ))}
           </nav>
           <div className="sidebar-footer">
+            <DemoLink />
             <div className="hub-status">
               <i className={`status-dot ${!hubOnline ? "offline" : ""}`} />
               <span>
@@ -924,6 +937,7 @@ function WorkspaceApp() {
             )}
           </header>
           <div className="workspace workspace-motion">
+            <DemoNotice />
             {sharedCloudSource()&&(data.sync.cloudOnline===false||data.sync.pending>0)&&<div className="notice-banner" role="status"><WifiOff size={16}/><span>{data.sync.cloudOnline===false?tr("Working offline. Bills, payments and receipts are saved on this device."):tr("Your saved bills are uploading.")} {data.sync.pending>0?tr("{0} saved updates waiting to sync.", data.sync.pending):''}{tr("They upload automatically when this app can reach the cloud.")}{data.sync.lastError?` ${data.sync.lastError}`:''}</span></div>}
             {!hubOnline && (
               <div className="notice-banner">
@@ -1098,7 +1112,7 @@ function CloudPOSEntry({source}:{source?:string}){
     if(source) setAuthenticated(true); else openSharedCloudWorkspace(workspace);
   };
   if(authenticated===false)return <Login cloudLogin={signIn}/>;
-  if(error)return <div className="boot-error panel"><h2>{tr("Let’s reconnect your workspace.")}</h2><p role="alert">{tr(error)}</p><button className="button button-primary" onClick={()=>setAttempt(value=>value+1)}><RefreshCw size={14}/> {tr("Try again")}</button></div>;
+  if(error)return <div className="boot-error panel"><h2>{tr("Let’s reconnect your workspace.")}</h2><p role="alert">{tr(error)}</p><button className="button button-primary" onClick={()=>setAttempt(value=>value+1)}><RefreshCw size={14}/> {tr("Try again")}</button><DemoLink /></div>;
   if(authenticated&&source)return <NavigationProvider><WorkspaceApp/></NavigationProvider>;
   return <Spinner label={tr("Connecting your shop data")}/>;
 }
@@ -1136,14 +1150,15 @@ function AutomaticCloudEntry(){
     });
     return()=>{active=false;};
   },[attempt]);
-  if(error)return <div className="boot-error panel"><h2>{tr("Let’s reconnect your workspace.")}</h2><p role="alert">{tr(error)}</p><button className="button button-primary" onClick={()=>setAttempt(value=>value+1)}><RefreshCw size={14}/> {tr("Try again")}</button></div>;
+  if(error)return <div className="boot-error panel"><h2>{tr("Let’s reconnect your workspace.")}</h2><p role="alert">{tr(error)}</p><button className="button button-primary" onClick={()=>setAttempt(value=>value+1)}><RefreshCw size={14}/> {tr("Try again")}</button><DemoLink /></div>;
   if(configured===null)return <Spinner label={tr("Opening retail workspace")}/>;
   return configured?<CloudPOSEntry/>:<NavigationProvider><WorkspaceApp/></NavigationProvider>;
 }
 export default function App(){
   const source=useSyncExternalStore(subscribeSharedCloudSource,sharedCloudSource,()=>null);
   const params=new URLSearchParams(location.search);
-  useEffect(()=>{if(params.has('local'))uiStorage.removeItem('retail-cloud-preferred-source');},[]);
+  useEffect(()=>{if(!isDemoWorkspace&&params.has('local'))uiStorage.removeItem('retail-cloud-preferred-source');},[]);
+  if(isDemoWorkspace)return <DemoEntry><NavigationProvider><WorkspaceApp/></NavigationProvider></DemoEntry>;
   if(source)return <CloudPOSEntry key={source} source={source}/>;
   const cloudEnabled = import.meta.env.VITE_ENABLE_CLOUD === "true";
   return params.has('local')||!cloudEnabled?<NavigationProvider><WorkspaceApp/></NavigationProvider>:<AutomaticCloudEntry/>;

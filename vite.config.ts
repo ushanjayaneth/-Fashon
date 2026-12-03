@@ -8,7 +8,7 @@ export default defineConfig({
     // app-worker.ts owns registration, retries, and update notifications.
     injectRegister: false,
     registerType: 'prompt',
-    includeAssets: ['icons/app-icon-192.png', 'icons/app-icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'],
+    includeAssets: ['icons/app-icon-192.png', 'icons/app-icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'],
     manifest: {
       name: 'සළුව_Fashon — Fashion POS', short_name: 'සළුව_Fashon',
       description: 'Fashion retail and wholesale, apparel stock and customer accounts',
@@ -17,7 +17,6 @@ export default defineConfig({
       icons: [
         {src:'/icons/app-icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},
         {src:'/icons/app-icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},
-        {src:'/icons/maskable-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'},
       ],
     },
     workbox: {

@@ -1,1 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#b7f67a"/><path d="M16 21h12c12 0 20 7 20 17S40 53 28 53H16V21Z" fill="none" stroke="#132019" stroke-width="5" stroke-linejoin="round" transform="translate(0 -5)"/><path d="M23 17v26M30 17v26" stroke="#132019" stroke-width="3"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="gold" x1="38" y1="13" x2="103" y2="65" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff1a6"/>
+      <stop offset=".42" stop-color="#ffc95c"/>
+      <stop offset="1" stop-color="#ff8b4b"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="35" y1="39" x2="88" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff78a9"/>
+      <stop offset=".46" stop-color="#d52e77"/>
+      <stop offset="1" stop-color="#6824a7"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="47" y1="45" x2="80" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffe4e6"/>
+      <stop offset=".54" stop-color="#ff9ccc"/>
+      <stop offset="1" stop-color="#d580ff" stop-opacity=".35"/>
+    </linearGradient>
+  </defs>
+  <path d="M56 18a9 9 0 1 1 15 7c-4 3-7 5-7 11m0 0L19 61a4 4 0 0 0 2 8h86a4 4 0 0 0 2-8L64 36Z"
+        fill="none" stroke="#4b2243" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M56 18a9 9 0 1 1 15 7c-4 3-7 5-7 11m0 0L19 61a4 4 0 0 0 2 8h86a4 4 0 0 0 2-8L64 36Z"
+        fill="none" stroke="url(#gold)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M67 39c-14-3-28 6-31 18-4 14 7 25 21 29 10 3 14 5 13 10-2 6-16 10-35 5l-6 12c22 9 47 7 58-4 11-10 8-25-4-33-6-4-13-6-20-9-8-3-11-6-9-11 2-5 7-9 15-13Z"
+        fill="url(#silk)" stroke="#551441" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M66 42c-12 1-19 7-20 16-1 9 7 15 20 19 14 5 20 13 16 22-5 12-22 15-43 11"
+        fill="none" stroke="url(#fold)" stroke-width="3" stroke-linecap="round"/>
+</svg>

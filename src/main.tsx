@@ -12,5 +12,6 @@ import './styles/retail.css';
 import './styles/chandana.css';
 import './styles/sales-light.css';
 import './styles/saluwa.css';
+import './styles/saluwa-theme.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
