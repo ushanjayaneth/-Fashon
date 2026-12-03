@@ -1,5 +1,5 @@
 import {useTranslation} from "../lib/language";
-import {saleUnits} from '../../shared/retail';
+import {countUnits} from '../../shared/retail';
 import {apparelFieldLengths, matchesProductSearch, matchesProductVariant, productVariantLabel, saleProductName} from '../../shared/fashion';
 import VariantFilters from '../components/VariantFilters';
 import {productCost} from '../../shared/costing';
@@ -290,6 +290,7 @@ export function ProductDialog({
     item ? Boolean(linkedStock) : true,
   );
   const [stockUnit, setStockUnit] = useState(product?.saleUnit || linkedStock?.unit || "pcs");
+  const legacyUnit = !countUnits.some(({value}) => value === stockUnit);
   const [enteredExpiry, setExpiryDate] = useState<string | null>(null);
   const expiryDate = enteredExpiry ?? linkedStock?.expiryDate ?? "";
   const [minimumEdited, setMinimumEdited] = useState(false);
@@ -326,7 +327,7 @@ export function ProductDialog({
       ...(!item || image !== item.image ? {image: image.trim() || DEFAULT_PRODUCT_IMAGE} : {}),
       available: fields.get("enabled") === "on",
       stockMode,
-      saleUnit:stockUnit,
+      ...(!legacyUnit ? {saleUnit: stockUnit} : {}),
       ...(!item ? {preparationMinutes: 0} : {}),
       barcode: text("barcode"),
       sku: text("sku").toUpperCase(),
@@ -539,7 +540,14 @@ export function ProductDialog({
               <input className="input" name="color" maxLength={apparelFieldLengths.color} defaultValue={product?.color || ""} placeholder="e.g. Navy" autoComplete="off" />
             </Field>
             <p className="product-variant-note product-field-full">{tr("Give each size and color combination its own SKU or barcode.")}</p>
-            <Field label={tr("Sale unit")}><select className="select" aria-label={tr("Sale unit")} value={stockUnit} disabled={Boolean(linkedStock)} onChange={event=>setStockUnit(event.target.value)}>{[...new Set([stockUnit, ...saleUnits])].map(unit => <option key={unit} value={unit}>{unit === "pcs" ? tr("Pieces (pcs)") : unit}</option>)}</select></Field>
+            <Field label={tr("Sale unit")}>
+              {legacyUnit
+                ? <input className="input" aria-label={tr("Sale unit")} value={stockUnit} readOnly />
+                : <select className="select" aria-label={tr("Sale unit")} value={stockUnit}
+                    disabled={Boolean(linkedStock)} onChange={event => setStockUnit(event.target.value)}>
+                    {countUnits.map(({value, label}) => <option key={value} value={value}>{tr(label)}</option>)}
+                  </select>}
+            </Field>
             <Field label={tr("Low stock alert at")}>
               <input
                 className="input"

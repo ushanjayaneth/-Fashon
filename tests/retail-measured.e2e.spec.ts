@@ -1,4 +1,5 @@
 import {test, expect, type Page} from '@playwright/test';
+import type {InventoryItem, MenuItem} from '../shared/types';
 
 test.setTimeout(120000);
 test.use({storageState: {cookies: [], origins: []}, serviceWorkers: 'allow'});
@@ -12,15 +13,55 @@ async function setup(page: Page) {
   await dialog.getByRole('checkbox').check();
   await dialog.getByRole('button', {name: 'Create device workspace', exact: true}).click();
   await expect(page.locator('.product-card')).toHaveCount(16);
-  await page.getByRole('button', {name: 'Add product', exact: true}).click();
-  const product = page.getByRole('dialog', {name: 'Add product', exact: true});
-  await product.getByLabel('Product name', {exact: true}).fill('Fabric remnants');
-  await product.getByLabel('Selling price (LKR)', {exact: true}).fill('300');
-  await product.getByLabel(/^Wholesale price/).fill('282');
-  await product.getByLabel('Sale unit', {exact: true}).selectOption('kg');
-  await product.getByLabel('Opening stock quantity', {exact: true}).fill('48');
-  await product.getByRole('button', {name: 'Add product', exact: true}).click();
-  await expect(product).toHaveCount(0);
+}
+
+async function seedLegacyMeasuredStock(page: Page) {
+  const product: MenuItem = {
+    id: 'legacy-measured-fabric',
+    name: 'Fabric remnants',
+    nameSi: '',
+    description: '',
+    categoryId: 'bottoms',
+    price: 30000,
+    wholesalePrice: 28200,
+    cost: 10000,
+    image: '',
+    available: true,
+    stockMode: 'prepared',
+    saleUnit: 'kg',
+    preparationMinutes: 0,
+  };
+  const timestamp = new Date().toISOString();
+  const stock: InventoryItem = {
+    id: 'legacy-measured-fabric-stock',
+    branchId: 'b1',
+    name: product.name,
+    nameSi: '',
+    category: 'resale',
+    unit: 'kg',
+    quantity: 48,
+    minimum: 0,
+    unitCost: product.cost,
+    supplierId: null,
+    menuItemId: product.id,
+    updatedAt: timestamp,
+  };
+  // Insert the records an earlier install could have saved, before the current form loads them.
+  await page.evaluate(({product, stock, timestamp}) => new Promise<void>((resolve, reject) => {
+    const opening = indexedDB.open('demo-mart-local-workspace-v1');
+    opening.onerror = () => reject(opening.error);
+    opening.onsuccess = () => {
+      const db = opening.result;
+      const tx = db.transaction('records', 'readwrite');
+      const records = tx.objectStore('records');
+      records.add({kind: 'menu', id: product.id, branchId: null, value: product, createdAt: timestamp, updatedAt: timestamp});
+      records.add({kind: 'inventory', id: stock.id, branchId: stock.branchId, value: stock, createdAt: timestamp, updatedAt: timestamp});
+      tx.oncomplete = () => {db.close();resolve();};
+      tx.onabort = () => {db.close();reject(tx.error);};
+    };
+  }), {product, stock, timestamp});
+  await page.reload();
+  await expect(page.getByRole('button', {name: 'Add Fabric remnants', exact: true})).toBeVisible();
 }
 
 async function records(page: Page, kind: string): Promise<any[]> {
@@ -49,8 +90,41 @@ async function payCash(page: Page) {
   return page.getByRole('dialog', {name: 'Order receipt', exact: true});
 }
 
+test('new products and inventory items offer count units while an older measured product keeps its unit', async ({page}) => {
+  await setup(page);
+  await seedLegacyMeasuredStock(page);
+
+  await page.getByRole('button', {name: 'Add product', exact: true}).click();
+  const product = page.getByRole('dialog', {name: 'Add product', exact: true});
+  const productUnit = product.getByRole('combobox', {name: 'Sale unit', exact: true});
+  await expect(productUnit).toHaveValue('pcs');
+  expect(await productUnit.locator('option').evaluateAll(options => options.map(option => (option as HTMLOptionElement).value))).toEqual(['pcs', 'pack', 'box']);
+  await product.getByRole('button', {name: 'Cancel', exact: true}).click();
+
+  const navigation = page.getByRole('navigation', {name: 'Main navigation'});
+  await navigation.getByRole('button', {name: 'Products', exact: true}).click();
+  await page.getByRole('button', {name: 'Edit Fabric remnants', exact: true}).click();
+  const legacy = page.getByRole('dialog', {name: 'Edit product', exact: true});
+  const legacyUnit = legacy.getByRole('textbox', {name: 'Sale unit', exact: true});
+  await expect(legacyUnit).toHaveValue('kg');
+  await expect(legacyUnit).not.toBeEditable();
+  await legacy.getByLabel('Selling price (LKR)', {exact: true}).fill('310');
+  await legacy.getByRole('button', {name: 'Save product', exact: true}).click();
+  await expect(legacy).toBeHidden();
+  expect((await records(page, 'menu')).find(row => row.id === 'legacy-measured-fabric')).toMatchObject({saleUnit: 'kg', price: 31000});
+  expect((await records(page, 'inventory')).find(row => row.id === 'legacy-measured-fabric-stock')).toMatchObject({unit: 'kg', quantity: 48});
+
+  await navigation.getByRole('button', {name: 'Inventory', exact: true}).click();
+  await page.getByRole('button', {name: 'Add item', exact: true}).click();
+  const inventory = page.getByRole('dialog', {name: 'Add inventory item', exact: true});
+  const stockUnit = inventory.getByRole('combobox', {name: 'Stock unit', exact: true});
+  await expect(stockUnit).toHaveValue('pcs');
+  expect(await stockUnit.locator('option').evaluateAll(options => options.map(option => (option as HTMLOptionElement).value))).toEqual(['pcs', 'pack', 'box']);
+});
+
 test('grams and kilograms quote correctly and save the same canonical stock quantity', async ({page}) => {
   await setup(page);
+  await seedLegacyMeasuredStock(page);
   await page.getByRole('button', {name: 'Add Fabric remnants', exact: true}).click();
   const quantity = page.getByRole('dialog', {name: 'Item quantity', exact: true});
   await quantity.getByLabel('Unit', {exact: true}).selectOption('g');
@@ -81,6 +155,7 @@ test('grams and kilograms quote correctly and save the same canonical stock quan
 
 test('amount entry displays rounding and uses the selected wholesale price on the saved bill', async ({page}) => {
   await setup(page);
+  await seedLegacyMeasuredStock(page);
   await page.getByRole('button', {name: 'Add Fabric remnants', exact: true}).click();
   const quantity = page.getByRole('dialog', {name: 'Item quantity', exact: true});
   await quantity.getByRole('tab', {name: 'Amount', exact: true}).click();
@@ -107,6 +182,7 @@ test('amount entry displays rounding and uses the selected wholesale price on th
 test('a phone sells 100 grams offline using touch keys and retains stock after reopening', async ({page, context}) => {
   await page.setViewportSize({width: 390, height: 844});
   await setup(page);
+  await seedLegacyMeasuredStock(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   if (!await page.evaluate(() => Boolean(navigator.serviceWorker.controller))) await page.reload();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));

@@ -1,4 +1,5 @@
 import {useTranslation} from "../lib/language";
+import {countUnits} from "../../shared/retail";
 import {matchesProductSearch, productVariantLabel, saleProductName} from '../../shared/fashion';
 import {useOverviewRing} from "../lib/overview-ring";
 import DrawerMovements from "../components/DrawerMovements";
@@ -2914,13 +2915,7 @@ export default function Management({ page }: { page: Page }) {
                     required
                     defaultValue="pcs"
                   >
-                    <option value="kg">{tr("Kilograms (kg)")}</option>
-                    <option value="g">{tr("Grams (g)")}</option>
-                    <option value="L">{tr("Litres (L)")}</option>
-                    <option value="ml">{tr("Millilitres (ml)")}</option>
-                    <option value="pcs">{tr("Pieces (pcs)")}</option>
-                    <option value="portions">{tr("Portions")}</option>
-                    <option value="packs">{tr("Packs")}</option>
+                    {countUnits.map(({value, label}) => <option key={value} value={value}>{tr(label)}</option>)}
                   </select>
                 </Field>
                 <Field label={tr("Opening quantity")}>
