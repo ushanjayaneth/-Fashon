@@ -5,7 +5,7 @@ import {localDb} from '../lib/local/db';
 import {forgetLocalSession, getLocalUser, loginLocal} from '../lib/local/auth';
 import {getLocalWorkspaceInfo, initializeLocalWorkspace} from '../lib/local/seed';
 import {flushBeforeAppUpdate} from '../lib/update-safety';
-import {isDemoWorkspace} from '../lib/demo-mode';
+import {demoStorageKey, isDemoWorkspace} from '../lib/demo-mode';
 import {Modal, Spinner} from './ui';
 import '../styles/demo-workspace.css';
 
@@ -73,6 +73,12 @@ export function DemoNotice() {
       forgetLocalSession(localDb);
       try { localStorage.setItem(deletionSignal, String(Date.now())); } catch { /* The current tab can still remove its demo. */ }
       await Promise.all([localDb.delete(), browserDb.delete()]);
+      try {
+        const prefix = demoStorageKey('');
+        for (const key of Object.keys(localStorage)) {
+          if (key.startsWith(prefix)) localStorage.removeItem(key);
+        }
+      } catch { /* The demo database has already been deleted. */ }
       location.replace('/');
     } catch (cause) {
       setError((cause as Error).message);
